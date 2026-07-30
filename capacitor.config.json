@@ -1,0 +1,13 @@
+{
+  "appId": "com.atelierdutemps.montre",
+  "appName": "Atelier du Temps",
+  "webDir": "www",
+  "backgroundColor": "#0a0705",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0a0705"
+  },
+  "android": {
+    "backgroundColor": "#0a0705"
+  }
+}

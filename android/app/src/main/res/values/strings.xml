@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Atelier du Temps</string>
+    <string name="title_activity_main">Atelier du Temps</string>
+    <string name="package_name">com.atelierdutemps.montre</string>
+    <string name="custom_url_scheme">com.atelierdutemps.montre</string>
+</resources>

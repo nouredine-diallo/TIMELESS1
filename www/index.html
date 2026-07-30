@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0705">
+<script>
+  window.__resources = {
+    "https://unpkg.com/react@18.3.1/umd/react.production.min.js": "./vendor/react.production.min.js",
+    "https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js": "./vendor/react-dom.production.min.js",
+    "https://unpkg.com/@babel/standalone@7.29.0/babel.min.js": "./vendor/babel.min.js"
+  };
+</script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+
+<helmet>
+  <style>
+    @keyframes pulseRing { 0%,100% { opacity:.3; transform: translate(-50%,-50%) scale(1);} 50% { opacity:.65; transform: translate(-50%,-50%) scale(1.05);} }
+    @keyframes glowPulse { 0% { opacity:0; transform: translate(-50%,-50%) scale(.4);} 30% { opacity:1;} 100% { opacity:0; transform: translate(-50%,-50%) scale(2.4);} }
+    @keyframes failPulse { 0% { opacity:0; transform: translate(-50%,-50%) scale(.5);} 40% { opacity:.9;} 100% { opacity:0; transform: translate(-50%,-50%) scale(1.6);} }
+    @keyframes particleFloat { 0% { opacity:1; transform: translate(0,0) scale(1);} 100% { opacity:0; transform: translate(var(--tx), var(--ty)) scale(.3);} }
+    @keyframes shakeStage { 0%,100% { transform: translate(0,0) rotate(0);} 20% { transform: translate(-4px,2px) rotate(-0.5deg);} 40% { transform: translate(3px,-2px) rotate(0.4deg);} 60% { transform: translate(-2px,2px) rotate(-0.3deg);} 80% { transform: translate(2px,-1px) rotate(0.25deg);} }
+    @keyframes floatIn { 0% { opacity:0; transform: translateY(10px);} 100% { opacity:1; transform: translateY(0);} }
+    @keyframes bubbleIn { 0% { opacity:0; transform: scale(.35) translateY(16px);} 70% { opacity:1; transform: scale(1.08) translateY(0);} 100% { opacity:1; transform: scale(1) translateY(0);} }
+    @keyframes sweepFlash { 0% { transform: translateX(-120%);} 100% { transform: translateX(120%);} }
+    @keyframes popIn { 0% { transform: scale(.9);} 55% { transform: scale(1.045);} 100% { transform: scale(1);} }
+    @keyframes popInB { 0% { transform: scale(.9);} 55% { transform: scale(1.045);} 100% { transform: scale(1);} }
+    @keyframes gridSpin { from { transform: translate(-50%,-50%) rotate(0deg);} to { transform: translate(-50%,-50%) rotate(360deg);} }
+    @keyframes loupeBlink { 0%,100% { box-shadow:0 0 0 0 oklch(0.85 0.14 90 / .5), 0 8px 18px rgba(0,0,0,.45);} 55% { box-shadow:0 0 0 12px oklch(0.85 0.14 90 / 0), 0 8px 18px rgba(0,0,0,.45);} }
+    @keyframes noteIn { 0% { opacity:0; transform: translateY(18px) rotate(-2.5deg) scale(.94);} 100% { opacity:1; transform: translateY(0) rotate(-1.2deg) scale(1);} }
+    @keyframes sweepRing { 0% { opacity:0; transform: translate(-50%,-50%) scale(.15);} 25% { opacity:.9;} 100% { opacity:0; transform: translate(-50%,-50%) scale(1.5);} }
+    @keyframes bannerSlide { 0% { opacity:0; transform: translate(-50%,14px);} 18% { opacity:1; transform: translate(-50%,0);} 82% { opacity:1; transform: translate(-50%,0);} 100% { opacity:0; transform: translate(-50%,-10px);} }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin:0; height:100%; overflow:hidden; position:fixed; inset:0; width:100%;
+      overscroll-behavior:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
+    }
+    input, textarea { -webkit-user-select:text; user-select:text; }
+
+    /* Overlay "tourne ton iPhone" : uniquement sur mobile tactile en portrait */
+    .dc-rotate-overlay { display:none; }
+    @media (orientation: portrait) and (hover: none) and (pointer: coarse) {
+      .dc-rotate-overlay {
+        display:flex; position:fixed; inset:0; z-index:100000;
+        flex-direction:column; align-items:center; justify-content:center; gap:22px;
+        background:oklch(0.08 0.01 45); color:oklch(0.92 0.02 85);
+        font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; text-align:center; padding:30px;
+      }
+      .dc-rotate-icon {
+        width:64px; height:64px; border:3px solid oklch(0.85 0.14 90); border-radius:10px;
+        animation: dcRotateHint 1.6s ease-in-out infinite;
+      }
+    }
+    @keyframes dcRotateHint {
+      0%,100% { transform: rotate(0deg); }
+      50% { transform: rotate(90deg); }
+    }
+  </style>
+</helmet>
+
+<div class="dc-rotate-overlay">
+  <div class="dc-rotate-icon"></div>
+  <div style="font-size:17px; letter-spacing:1px; font-family:Georgia, serif;">Tourne ton iPhone</div>
+  <div style="font-size:13px; opacity:.65; max-width:260px; line-height:1.5;">L'Atelier du Temps se joue en mode paysage, pour profiter du plateau en entier.</div>
+</div>
+
+<div style="width:100%; height:100dvh; min-height:100vh; background:radial-gradient(140% 100% at 20% 0%, oklch(0.24 0.02 55) 0%, oklch(0.12 0.015 45) 55%, oklch(0.07 0.01 45) 100%); display:flex; align-items:center; justify-content:center; padding:max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">
+
+  <div style="position:relative; width:100%; max-width:1400px; aspect-ratio:2672/1600; border-radius:18px; overflow:hidden; box-shadow:0 50px 100px rgba(0,0,0,.6); background-image:url('uploads/decor.jpg'); background-size:cover; background-position:center;">
+
+    <div style="position:absolute; inset:0; z-index:1; pointer-events:none; mask-image:radial-gradient(ellipse 8.4% 12% at 91.2% 84.9%, #000 42%, rgba(0,0,0,.55) 70%, transparent 100%); -webkit-mask-image:radial-gradient(ellipse 8.4% 12% at 91.2% 84.9%, #000 42%, rgba(0,0,0,.55) 70%, transparent 100%);">
+      <div style="position:absolute; inset:0; background-image:url('uploads/decor.jpg'); background-size:cover; background-position:center; transform:translateY(11.5%);"></div>
+    </div>
+
+    <div style="position:absolute; inset:0; background:radial-gradient(120% 90% at 50% 45%, transparent 60%, rgba(0,0,0,.35) 100%); pointer-events:none; z-index:2;"></div>
+
+    <sc-if value="{{isHub}}" hint-placeholder-val="{{true}}">
+      <div style="position:absolute; inset:0; z-index:10; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(20px,4vh,44px); padding:20px; text-align:center;">
+        <div>
+          <div style="color:oklch(0.95 0.02 85); font-size:clamp(24px,4vw,42px); font-weight:500; letter-spacing:4px; font-family:Georgia, 'Times New Roman', serif;">L'Atelier du Temps</div>
+          <div style="color:oklch(0.8 0.02 85 / .8); font-size:clamp(12px,1.3vw,15px); margin-top:10px; letter-spacing:.3px;">Restaurez, assemblez et collectionnez des garde-temps d'exception.</div>
+        </div>
+        <div style="display:flex; gap:clamp(12px,2vw,22px); flex-wrap:wrap; justify-content:center; max-width:92%;">
+          <button onClick="{{goToLevels}}" style="width:min(28vw,230px); padding:24px 18px; border-radius:16px; border:1px solid oklch(1 0 0 / .12); cursor:pointer; background:linear-gradient(180deg, oklch(0.3 0.02 55 / .8), oklch(0.18 0.015 45 / .85)); box-shadow:0 16px 30px rgba(0,0,0,.4); color:oklch(0.95 0.02 85); text-align:left;">
+            <div style="width:38px; height:38px; border-radius:50%; background:oklch(0.85 0.14 90 / .9); margin-bottom:14px;"></div>
+            <div style="font-size:clamp(15px,1.6vw,19px); font-weight:600; margin-bottom:6px;">Mode Histoire</div>
+            <div style="font-size:clamp(11px,1.1vw,13px); color:oklch(0.85 0.02 85 / .75); line-height:1.4;">Réparez des montres et faites évoluer votre atelier.</div>
+          </button>
+          <button onClick="{{goToCreatif}}" style="width:min(28vw,230px); padding:24px 18px; border-radius:16px; border:1px solid oklch(1 0 0 / .1); cursor:pointer; background:linear-gradient(180deg, oklch(0.24 0.015 55 / .55), oklch(0.16 0.012 45 / .6)); box-shadow:0 12px 24px rgba(0,0,0,.3); color:oklch(0.85 0.02 85 / .7); text-align:left;">
+            <div style="width:38px; height:38px; border-radius:50%; background:oklch(0.5 0.02 85 / .5); margin-bottom:14px;"></div>
+            <div style="font-size:clamp(15px,1.6vw,19px); font-weight:600; margin-bottom:6px;">Mode Créatif</div>
+            <div style="font-size:clamp(11px,1.1vw,13px); line-height:1.4;">Composez votre garde-temps avec les pièces des 4 niveaux.</div>
+          </button>
+          <button onClick="{{goToCollection}}" style="width:min(28vw,230px); padding:24px 18px; border-radius:16px; border:1px solid oklch(1 0 0 / .1); cursor:pointer; background:linear-gradient(180deg, oklch(0.24 0.015 55 / .55), oklch(0.16 0.012 45 / .6)); box-shadow:0 12px 24px rgba(0,0,0,.3); color:oklch(0.85 0.02 85 / .7); text-align:left;">
+            <div style="width:38px; height:38px; border-radius:50%; background:oklch(0.5 0.02 85 / .5); margin-bottom:14px;"></div>
+            <div style="font-size:clamp(15px,1.6vw,19px); font-weight:600; margin-bottom:6px;">Mode Collection</div>
+            <div style="font-size:clamp(11px,1.1vw,13px); line-height:1.4;">Votre vitrine : toutes vos montres terminées.</div>
+          </button>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isLevels}}" hint-placeholder-val="{{false}}">
+      <div style="position:absolute; inset:0; z-index:10; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(16px,3vh,28px); padding:20px;">
+        <button onClick="{{goToHub}}" style="position:absolute; left:22px; top:20px; width:40px; height:40px; border-radius:50%; border:none; cursor:pointer; background:oklch(0.3 0.01 250 / .7); color:oklch(0.9 0.02 90); font-size:18px;">←</button>
+        <div style="color:oklch(0.95 0.02 85); font-size:clamp(20px,3vw,28px); font-weight:500; letter-spacing:2px; font-family:Georgia, serif; white-space:nowrap;">Mode Histoire</div>
+        <div style="display:flex; gap:18px; flex-wrap:wrap; justify-content:center; max-width:92%;">
+          <button onClick="{{startLevel1}}" style="width:min(26vw,210px); padding:20px; border-radius:16px; border:1px solid oklch(0.85 0.14 90 / .4); cursor:pointer; background:linear-gradient(180deg, oklch(0.3 0.02 55 / .85), oklch(0.18 0.015 45 / .9)); box-shadow:0 16px 30px rgba(0,0,0,.4); color:oklch(0.95 0.02 85); text-align:left;">
+            <div style="font-size:clamp(11px,1.1vw,12px); color:oklch(0.85 0.14 90); font-weight:700; letter-spacing:1px; margin-bottom:8px;">NIVEAU 1</div>
+            <div style="font-size:clamp(14px,1.5vw,17px); font-weight:600; margin-bottom:6px;">Montre simple</div>
+            <div style="font-size:clamp(11px,1.1vw,12px); color:oklch(0.85 0.02 85 / .75);">Jouer</div>
+          </button>
+          <button onClick="{{startLevel2}}" style="width:min(26vw,210px); padding:20px; border-radius:16px; border:1px solid oklch(0.85 0.14 90 / .4); cursor:pointer; background:linear-gradient(180deg, oklch(0.3 0.02 55 / .85), oklch(0.18 0.015 45 / .9)); box-shadow:0 16px 30px rgba(0,0,0,.4); color:oklch(0.95 0.02 85); text-align:left;">
+            <div style="font-size:clamp(11px,1.1vw,12px); color:oklch(0.85 0.14 90); font-weight:700; letter-spacing:1px; margin-bottom:8px;">NIVEAU 2</div>
+            <div style="font-size:clamp(14px,1.5vw,17px); font-weight:600; margin-bottom:6px;">Montre automatique</div>
+            <div style="font-size:clamp(11px,1.1vw,12px); color:oklch(0.85 0.02 85 / .75);">Jouer · 11 pièces</div>
+          </button>
+          <button onClick="{{startLevel3}}" style="width:min(26vw,210px); padding:20px; border-radius:16px; border:1px solid oklch(0.85 0.14 90 / .4); cursor:pointer; background:linear-gradient(180deg, oklch(0.3 0.02 55 / .85), oklch(0.18 0.015 45 / .9)); box-shadow:0 16px 30px rgba(0,0,0,.4); color:oklch(0.95 0.02 85); text-align:left;">
+            <div style="font-size:clamp(11px,1.1vw,12px); color:oklch(0.85 0.14 90); font-weight:700; letter-spacing:1px; margin-bottom:8px;">NIVEAU 3</div>
+            <div style="font-size:clamp(14px,1.5vw,17px); font-weight:600; margin-bottom:6px;">Calibre automatique</div>
+            <div style="font-size:clamp(11px,1.1vw,12px); color:oklch(0.85 0.02 85 / .75);">Jouer · 18 pièces · vue éclatée</div>
+          </button>
+          <button onClick="{{startLevel4}}" style="width:min(26vw,210px); padding:20px; border-radius:16px; border:1px solid oklch(0.72 0.11 40 / .55); cursor:pointer; background:linear-gradient(180deg, oklch(0.26 0.03 40 / .9), oklch(0.15 0.02 35 / .92)); box-shadow:0 16px 30px rgba(0,0,0,.45); color:oklch(0.95 0.02 85); text-align:left;">
+            <div style="font-size:clamp(11px,1.1vw,12px); color:oklch(0.78 0.11 45); font-weight:700; letter-spacing:1px; margin-bottom:8px;">NIVEAU 4 · BOSS</div>
+            <div style="font-size:clamp(14px,1.5vw,17px); font-weight:600; margin-bottom:6px;">Squelette céramique</div>
+            <div style="font-size:clamp(11px,1.1vw,12px); color:oklch(0.85 0.02 85 / .75);">Jouer · 22 pièces · plateau libre</div>
+          </button>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isCreatif}}" hint-placeholder-val="{{false}}">
+      <div onPointerMove="{{onStageMove}}" style="position:absolute; inset:0; z-index:10; overflow:hidden;">
+        <div style="position:absolute; inset:0; background:radial-gradient(120% 90% at 50% 42%, rgba(10,8,7,.28) 30%, rgba(8,6,5,.72) 100%); backdrop-filter:blur(2.5px) brightness(.72);"></div>
+
+        <div style="position:absolute; left:50%; top:44%; transform:translate(-50%,-50%); perspective:1200px; z-index:2;">
+          <div style="{{watchBoxStyle}}">
+            <div style="{{popWrapStyle}}">
+              <sc-for list="{{watchLayers}}" as="l" hint-placeholder-count="0">
+                <div style="{{l.style}}"></div>
+              </sc-for>
+            </div>
+            <sc-if value="{{creaReveal}}" hint-placeholder-val="{{false}}">
+              <div style="position:absolute; left:50%; top:50%; width:34.6%; height:23.9%; transform:translate(-50%,-50%); border-radius:50%; overflow:hidden; z-index:20; pointer-events:none; mix-blend-mode:screen;">
+                <div style="position:absolute; inset:-40%; background:linear-gradient(104deg, transparent 42%, rgba(255,255,255,.85) 50%, transparent 58%); animation:sweepFlash 1.5s cubic-bezier(.4,0,.2,1) forwards;"></div>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+
+        <button onClick="{{goToHub}}" style="position:absolute; left:22px; top:20px; z-index:6; width:40px; height:40px; border-radius:50%; border:none; cursor:pointer; background:oklch(0.3 0.01 250 / .7); color:oklch(0.9 0.02 90); font-size:18px;">←</button>
+
+        <sc-if value="{{creaEdit}}" hint-placeholder-val="{{true}}">
+          <div style="position:absolute; left:74px; top:22px; z-index:5; pointer-events:none; display:flex; flex-direction:column; gap:4px;">
+            <div style="color:oklch(0.95 0.02 85); font-size:clamp(14px,1.75vw,19px); font-family:Georgia, serif; letter-spacing:3px;">ÉTABLI CRÉATIF</div>
+            <div style="color:oklch(0.82 0.02 85 / .55); font-size:clamp(9px,1vw,11px); letter-spacing:1.5px; max-width:230px; line-height:1.45;">Bougez la souris pour faire jouer la lumière sur le saphir</div>
+          </div>
+
+          <div style="position:absolute; left:0; right:0; bottom:0; z-index:6; padding:14px clamp(16px,3vw,40px) 16px; background:linear-gradient(180deg, rgba(10,8,7,0), rgba(10,8,7,.72) 34%, rgba(8,6,5,.9)); backdrop-filter:blur(8px);">
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px; overflow-x:auto;">
+              <sc-for list="{{creaTabs}}" as="t" hint-placeholder-count="6">
+                <button onClick="{{t.onClick}}" style="{{t.style}}">{{t.label}}</button>
+              </sc-for>
+            </div>
+            <div style="display:flex; align-items:flex-end; gap:12px;">
+              <div style="display:flex; gap:10px; overflow-x:auto; padding:2px 2px 6px; flex:1 1 auto;">
+                <sc-for list="{{creaOptions}}" as="o" hint-placeholder-count="3">
+                  <div onClick="{{o.onClick}}" style="{{o.style}}">
+                    <div style="{{o.thumbStyle}}"></div>
+                    <div style="{{o.labelStyle}}">{{o.label}}</div>
+                  </div>
+                </sc-for>
+              </div>
+              <button onClick="{{finishCreation}}" style="flex:0 0 auto; padding:13px 26px; border-radius:12px; border:none; cursor:pointer; background:linear-gradient(180deg, oklch(0.8 0.13 85), oklch(0.62 0.12 78)); color:oklch(0.16 0.02 80); font-size:clamp(12px,1.3vw,14px); font-weight:700; letter-spacing:.6px; box-shadow:0 8px 20px rgba(0,0,0,.45);">Terminer</button>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{creaNaming}}" hint-placeholder-val="{{false}}">
+          <div style="position:absolute; left:0; right:0; bottom:0; top:0; z-index:8; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; padding-bottom:clamp(24px,6vh,60px); background:linear-gradient(180deg, rgba(8,6,5,0) 40%, rgba(8,6,5,.82) 100%); animation:floatIn .6s ease;">
+            <div style="color:oklch(0.95 0.02 85); font-size:clamp(17px,2.2vw,26px); font-family:Georgia, serif; letter-spacing:3px; margin-bottom:6px;">Nommez votre création</div>
+            <div style="color:oklch(0.82 0.02 85 / .6); font-size:clamp(10px,1.05vw,12px); letter-spacing:1.4px; margin-bottom:18px;">Elle rejoindra votre vitrine</div>
+            <div style="display:flex; gap:12px; align-items:center;">
+              <input value="{{creaName}}" onInput="{{onNameInput}}" placeholder="Calibre Aurore…" style="width:min(46vw,320px); padding:14px 18px; border-radius:12px; border:1px solid oklch(0.85 0.14 90 / .35); background:oklch(0.16 0.012 45 / .9); color:oklch(0.95 0.02 85); font-size:15px; font-family:Georgia, serif; letter-spacing:1px; outline:none;">
+              <button onClick="{{saveCreation}}" style="padding:14px 24px; border-radius:12px; border:none; cursor:pointer; background:linear-gradient(180deg, oklch(0.8 0.13 85), oklch(0.62 0.12 78)); color:oklch(0.16 0.02 80); font-size:14px; font-weight:700; letter-spacing:.5px; box-shadow:0 8px 20px rgba(0,0,0,.45);">Ajouter à la collection</button>
+            </div>
+            <button onClick="{{backToCreative}}" style="margin-top:14px; background:none; border:none; cursor:pointer; color:oklch(0.82 0.02 85 / .6); font-size:12px; letter-spacing:.6px; text-decoration:underline;">Continuer à modifier</button>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isCollection}}" hint-placeholder-val="{{false}}">
+      <div style="position:absolute; inset:0; z-index:10; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; text-align:center; padding:20px;">
+        <button onClick="{{goToHub}}" style="position:absolute; left:22px; top:20px; width:40px; height:40px; border-radius:50%; border:none; cursor:pointer; background:oklch(0.3 0.01 250 / .7); color:oklch(0.9 0.02 90); font-size:18px;">←</button>
+        <div style="color:oklch(0.95 0.02 85); font-size:clamp(20px,3vw,28px); font-weight:500; letter-spacing:2px; font-family:Georgia, serif; white-space:nowrap;">Ma Collection</div>
+        <sc-if value="{{hasCollection}}" hint-placeholder-val="{{false}}">
+          <div style="display:flex; gap:clamp(14px,2.4vw,30px); flex-wrap:wrap; justify-content:center; max-width:88%; max-height:62%; overflow-y:auto; padding:6px;">
+            <sc-for list="{{collectionCards}}" as="c" hint-placeholder-count="0">
+              <div style="display:flex; flex-direction:column; align-items:center; gap:10px; padding:16px 14px 14px; border-radius:16px; background:linear-gradient(180deg, oklch(0.24 0.015 50 / .7), oklch(0.15 0.012 45 / .8)); border:1px solid oklch(1 0 0 / .08); box-shadow:0 14px 28px rgba(0,0,0,.4);">
+                <div style="position:relative; width:clamp(84px,9vw,116px); aspect-ratio:620/900; overflow:hidden; border-radius:10px;">
+                  <sc-for list="{{c.layers}}" as="l" hint-placeholder-count="0">
+                    <div style="{{l.style}}"></div>
+                  </sc-for>
+                </div>
+                <div style="color:oklch(0.94 0.02 88); font-size:clamp(11px,1.15vw,13px); font-family:Georgia, serif; letter-spacing:1px;">{{c.name}}</div>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{!hasCollection}}" hint-placeholder-val="{{true}}">
+          <div style="color:oklch(0.8 0.02 85 / .75); font-size:clamp(13px,1.4vw,15px); max-width:420px;">Votre vitrine est vide. Composez une montre dans le Mode Créatif pour l'y exposer.</div>
+          <button onClick="{{goToCreatif}}" style="padding:12px 24px; border-radius:12px; border:1px solid oklch(0.85 0.14 90 / .5); cursor:pointer; background:oklch(0.28 0.02 55 / .85); color:oklch(0.94 0.02 85); font-size:13px; letter-spacing:.6px;">Ouvrir le Mode Créatif</button>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isGame}}" hint-placeholder-val="{{false}}">
+    <button onClick="{{toggleHelp}}" style="position:absolute; right:22px; top:20px; z-index:10; width:44px; height:44px; border-radius:50%; border:none; cursor:pointer; background:linear-gradient(180deg, oklch(0.6 0.01 250), oklch(0.4 0.01 250)); box-shadow:0 6px 12px rgba(0,0,0,.4), inset 0 1px 2px rgba(255,255,255,.3); color:oklch(0.95 0.01 90); font-size:19px; font-weight:700;">?</button>
+
+    <button onClick="{{goToLevels}}" style="position:absolute; left:22px; bottom:64px; z-index:10; width:40px; height:40px; border-radius:50%; border:none; cursor:pointer; background:oklch(0.3 0.01 250 / .7); color:oklch(0.9 0.02 90); font-size:18px;">←</button>
+
+    <sc-if value="{{showHud}}" hint-placeholder-val="{{true}}">
+    <div style="position:absolute; left:50%; top:24px; transform:translateX(-50%); z-index:10; display:flex; flex-direction:column; align-items:center; gap:9px; max-width:74%;">
+      <div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:center;">
+        <sc-for list="{{stepsForDots}}" as="dot" hint-placeholder-count="5">
+          <div style="width:20px; height:6px; border-radius:3px; background:{{dot.color}}; transition:background .4s; box-shadow:0 1px 2px rgba(0,0,0,.3);"></div>
+        </sc-for>
+      </div>
+      <sc-if value="{{isExploded}}" hint-placeholder-val="{{false}}">
+        <div style="color:oklch(0.86 0.05 88 / .8); font-size:clamp(10px,1.1vw,12px); letter-spacing:2.6px; text-transform:uppercase;">{{layerLabel}}</div>
+      </sc-if>
+    </div>
+    </sc-if>
+
+    <div ref="{{stageRef}}" style="position:absolute; inset:0; z-index:4; perspective:900px; touch-action:none; {{shakeStyleAttr}}">
+
+      <div style="{{precisionStyle}}"></div>
+      <div style="{{gridStyle}}"></div>
+
+      <sc-if value="{{hasTray}}" hint-placeholder-val="{{false}}">
+        <div onWheel="{{onTrayWheel}}" style="position:absolute; left:82.4%; top:9%; width:16.4%; height:79%; z-index:3; border-radius:14px; background:linear-gradient(180deg, oklch(0.22 0.015 45 / .78), oklch(0.13 0.012 40 / .86)); border:1px solid oklch(0.85 0.12 90 / .16); box-shadow:0 18px 34px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06); backdrop-filter:blur(4px);">
+          <div style="position:absolute; left:0; right:0; top:6px; text-align:center; color:oklch(0.86 0.05 88 / .85); font-size:clamp(9px,1vw,11px); letter-spacing:2.2px;">PLATEAU · {{trayRemaining}}</div>
+          <button onClick="{{scrollTrayUp}}" style="position:absolute; left:50%; top:26px; transform:translateX(-50%); width:52px; height:22px; border-radius:8px; border:1px solid oklch(1 0 0 / .12); background:oklch(0.3 0.02 50 / .8); color:oklch(0.9 0.03 85); font-size:13px; cursor:pointer; {{trayUpStyle}}">▲</button>
+          <button onClick="{{scrollTrayDown}}" style="position:absolute; left:50%; bottom:8px; transform:translateX(-50%); width:52px; height:22px; border-radius:8px; border:1px solid oklch(1 0 0 / .12); background:oklch(0.3 0.02 50 / .8); color:oklch(0.9 0.03 85); font-size:13px; cursor:pointer; {{trayDownStyle}}">▼</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isZoom}}" hint-placeholder-val="{{false}}">
+        <div style="position:absolute; left:49%; top:57%; width:min(52vw,540px); height:min(52vw,540px); border-radius:50%; z-index:3; pointer-events:none; border:2px solid oklch(0.88 0.14 90 / .55); box-shadow:0 0 40px oklch(0.85 0.14 90 / .35); animation:sweepRing .95s cubic-bezier(.22,1,.36,1) forwards;"></div>
+      </sc-if>
+
+      <div style="position:absolute; left:49%; top:57%; width:min(28vw,280px); height:min(28vw,280px); transform:translate(-50%,-50%); border-radius:50%; z-index:11; border:1.5px dashed oklch(0.85 0.14 90 / .5); animation:pulseRing 1.8s ease-in-out infinite; pointer-events:none; {{guideRingVisibility}}"></div>
+
+      <sc-for list="{{pieces}}" as="p" hint-placeholder-count="0">
+        <div onPointerDown="{{p.onDown}}" onPointerMove="{{onPointerMove}}" onPointerUp="{{onPointerUp}}" style="{{p.style}}"></div>
+      </sc-for>
+
+      <sc-if value="{{isGame}}" hint-placeholder-val="{{false}}">
+        <div style="{{caseStyle}}"></div>
+      </sc-if>
+
+      <sc-if value="{{hasMilestone}}" hint-placeholder-val="{{false}}">
+        <div style="{{milestoneStyle}}"></div>
+      </sc-if>
+
+      <sc-if value="{{isFinalAssembled}}" hint-placeholder-val="{{false}}">
+        <div style="{{finalMainStyle}}"></div>
+        <div style="position:absolute; left:6.5%; top:44%; display:flex; flex-direction:column; gap:12px; z-index:36;">
+          <sc-for list="{{finalBubbles}}" as="b" hint-placeholder-count="0">
+            <div onClick="{{b.onClick}}" style="width:62px; height:62px; border-radius:50%; overflow:hidden; cursor:pointer; background-color:oklch(0.28 0.02 55 / .85); background-image:url({{b.src}}); background-size:74%; background-repeat:no-repeat; background-position:center; border:2px solid oklch(0.85 0.14 90 / .9); box-shadow:0 6px 14px rgba(0,0,0,.45); opacity:0; animation:bubbleIn .55s cubic-bezier(.22,1,.36,1) forwards; animation-delay:{{b.delay}};"></div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isFinal3}}" hint-placeholder-val="{{false}}">
+        <div style="position:absolute; inset:0; z-index:38; pointer-events:none;">
+          <sc-for list="{{final3Pieces}}" as="f" hint-placeholder-count="0">
+            <div style="{{f.style}}"></div>
+          </sc-for>
+          <div style="position:absolute; left:0; right:0; top:9%; display:flex; justify-content:center;">
+            <div style="text-align:center; opacity:0; animation:floatIn .8s ease .9s forwards;">
+              <div style="color:oklch(0.94 0.02 85); font-size:clamp(15px,1.9vw,22px); font-family:Georgia, serif; letter-spacing:3px; white-space:nowrap;">{{finalTitle}}</div>
+              <div style="color:oklch(0.85 0.13 90 / .85); font-size:clamp(11px,1.2vw,14px); letter-spacing:1.4px; margin-top:8px;">{{finalSub}}</div>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{hasBanner}}" hint-placeholder-val="{{false}}">
+        <div style="position:absolute; left:50%; top:22%; z-index:26; pointer-events:none; text-align:center; animation:bannerSlide 2.3s ease forwards;">
+          <div style="color:oklch(0.85 0.14 90); font-size:clamp(10px,1.1vw,12px); font-weight:700; letter-spacing:4px;">{{bannerTitle}}</div>
+          <div style="color:oklch(0.96 0.02 85); font-size:clamp(20px,2.6vw,34px); font-family:Georgia, serif; letter-spacing:2px; margin-top:6px;">{{bannerName}}</div>
+          <div style="color:oklch(0.85 0.02 85 / .7); font-size:clamp(11px,1.2vw,13px); letter-spacing:.6px; margin-top:8px;">{{bannerSub}}</div>
+        </div>
+      </sc-if>
+
+      <div style="position:absolute; inset:0; pointer-events:none; z-index:20;">
+        <sc-for list="{{particles}}" as="p" hint-placeholder-count="0">
+          <div style="position:absolute; left:{{p.x}}%; top:{{p.y}}%; width:{{p.size}}px; height:{{p.size}}px; border-radius:50%; background:{{p.color}}; box-shadow:0 0 6px {{p.color}}; --tx:{{p.tx}}px; --ty:{{p.ty}}px; animation:particleFloat .85s ease-out forwards;"></div>
+        </sc-for>
+        <div style="position:absolute; left:49%; top:57%; width:22%; height:22%; transform:translate(-50%,-50%); border-radius:50%; background:radial-gradient(circle, oklch(0.85 0.14 90 / .5), transparent 70%); {{glowStyleAttr}}"></div>
+        <div style="position:absolute; left:49%; top:57%; width:22%; height:22%; transform:translate(-50%,-50%); border-radius:50%; background:radial-gradient(circle, oklch(0.6 0.2 25 / .5), transparent 70%); {{failStyleAttr}}"></div>
+      </div>
+    </div>
+
+    <sc-if value="{{showHint}}" hint-placeholder-val="{{false}}">
+      <button onClick="{{giveHint}}" style="position:absolute; left:50%; bottom:78px; transform:translateX(-50%); z-index:22; display:flex; align-items:center; gap:9px; padding:11px 20px; border-radius:999px; cursor:pointer; border:1px solid oklch(0.85 0.14 90 / .5); background:linear-gradient(180deg, oklch(0.32 0.02 55 / .95), oklch(0.2 0.015 45 / .95)); color:oklch(0.95 0.02 85); box-shadow:0 10px 22px rgba(0,0,0,.45); animation:loupeBlink 1.8s ease-in-out infinite;">
+        <span style="width:20px; height:20px; border-radius:50%; border:2px solid oklch(0.85 0.14 90); display:block;"></span>
+        <span style="font-size:13px; font-weight:600; letter-spacing:1.2px;">Besoin d'un indice ?</span>
+      </button>
+    </sc-if>
+
+    <sc-if value="{{isBubble}}" hint-placeholder-val="{{false}}">
+      <div style="position:absolute; inset:0; z-index:24; display:flex; align-items:flex-end; justify-content:flex-end; padding:0 6% 12%; pointer-events:none;">
+        <div style="pointer-events:auto; display:flex; flex-direction:column; align-items:flex-end; gap:20px;">
+          <div style="width:min(34vw,340px); background:linear-gradient(180deg, oklch(0.94 0.02 92), oklch(0.88 0.025 88)); color:oklch(0.24 0.02 55); border-radius:3px; padding:22px 24px 20px; box-shadow:0 22px 42px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.6); animation:noteIn .6s cubic-bezier(.22,1,.36,1) forwards; transform:rotate(-1.2deg);">
+            <div style="font-size:10px; letter-spacing:3px; text-transform:uppercase; color:oklch(0.45 0.03 60); margin-bottom:10px;">Note d'établi</div>
+            <div style="font-size:clamp(13px,1.5vw,16px); line-height:1.55; font-family:Georgia, serif; text-wrap:pretty;">« Ce mécanisme automatique est bien trop dense pour un assemblage classique. Activons la loupe d'établi. »</div>
+            <div style="margin-top:14px; font-size:11px; letter-spacing:1.2px; color:oklch(0.5 0.03 60);">— Le client, 18 pièces à monter</div>
+          </div>
+          <button onClick="{{activateLoupe}}" style="display:flex; align-items:center; gap:12px; cursor:pointer; border:1px solid oklch(0.85 0.14 90 / .55); border-radius:999px; padding:13px 22px 13px 15px; background:linear-gradient(180deg, oklch(0.32 0.02 55 / .95), oklch(0.2 0.015 45 / .95)); color:oklch(0.95 0.02 85); animation:loupeBlink 1.6s ease-in-out infinite;">
+            <span style="width:26px; height:26px; border-radius:50%; border:2.5px solid oklch(0.85 0.14 90); display:block; position:relative;"><span style="position:absolute; right:-7px; bottom:-6px; width:11px; height:2.5px; background:oklch(0.85 0.14 90); border-radius:2px; transform:rotate(45deg); display:block;"></span></span>
+            <span style="font-size:clamp(12px,1.3vw,15px); font-weight:600; letter-spacing:1.4px; white-space:nowrap;">Loupe d'établi</span>
+          </button>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{showHud}}" hint-placeholder-val="{{true}}">
+    <div style="position:absolute; left:0; bottom:0; width:100%; z-index:15; background:rgba(15,12,10,.55); backdrop-filter:blur(3px); padding:14px 20px; text-align:center;">
+      <sc-if value="{{!completed}}" hint-placeholder-val="{{true}}">
+        <div style="color:oklch(0.92 0.02 85); font-size:clamp(13px,1.4vw,16px);">{{currentTip}}</div>
+      </sc-if>
+      <sc-if value="{{completed}}" hint-placeholder-val="{{false}}">
+        <div style="color:oklch(0.82 0.14 145); font-size:clamp(13px,1.4vw,16px); font-weight:600;">Réparation terminée — la montre fonctionne parfaitement.</div>
+      </sc-if>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{completed}}" hint-placeholder-val="{{false}}">
+      <div style="position:absolute; inset:0; z-index:30; display:flex; align-items:flex-end; justify-content:center; padding-bottom:74px; pointer-events:none; background:linear-gradient(180deg, rgba(10,8,7,.1) 40%, rgba(10,8,7,.5) 100%);">
+        <div style="pointer-events:auto; background:linear-gradient(180deg, oklch(0.26 0.02 55 / .96), oklch(0.18 0.015 45 / .96)); border-radius:16px; padding:16px 22px; display:flex; align-items:center; gap:18px; box-shadow:0 20px 44px rgba(0,0,0,.5); animation:floatIn .5s ease;">
+          <div style="color:oklch(0.94 0.02 85); font-size:17px; font-weight:600; font-family:Georgia, serif; letter-spacing:1px;">Montre assemblée</div>
+          <div style="display:flex; gap:10px;">
+            <button onClick="{{restartLevel}}" style="background:oklch(0.32 0.015 55 / .9); color:oklch(0.9 0.02 85); border:1px solid oklch(1 0 0 / .15); border-radius:10px; padding:11px 20px; font-size:13px; font-weight:600; letter-spacing:.2px; cursor:pointer;">Recommencer</button>
+            <button onClick="{{goToLevels}}" style="background:linear-gradient(180deg, oklch(0.78 0.13 85), oklch(0.6 0.12 80)); color:oklch(0.15 0.02 80); border:none; border-radius:10px; padding:11px 24px; font-size:14px; font-weight:700; letter-spacing:.2px; box-shadow:0 6px 14px rgba(0,0,0,.35); cursor:pointer;">Retour à l'atelier</button>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isPreview}}" hint-placeholder-val="{{false}}">
+      <div style="position:absolute; inset:0; z-index:35; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; background:rgba(10,8,7,.72); animation:floatIn .4s ease;">
+        <sc-if value="{{isPreview}}" hint-placeholder-val="{{false}}">
+          <div style="{{previewImgStyle}}"></div>
+        </sc-if>
+        <div style="color:oklch(0.92 0.02 85); font-size:clamp(13px,1.5vw,17px); letter-spacing:.3px; font-family:Georgia, serif;">Voici la montre à reconstituer...</div>
+      </div>
+    </sc-if>
+    </sc-if>
+
+  </div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+
+const LEVELS = {
+  1: {
+    label: 'Montre simple',
+    targetImg: 'uploads/montrefini.jpg',
+    caseImg: 'uploads/boitier-cut.png',
+    steps: [
+      { id:'movement', tip:'Glisse le mouvement au centre du boîtier.', src:'uploads/mouvement-cut.png',
+        home:{left:18,top:76,rot:-6}, placed:{left:49,top:57}, rot:0, z:6,
+        sizeHome:'min(13vw,124px)', sizePlaced:'min(17vw,168px)' },
+      { id:'dial', tip:'Pose le cadran sur le mouvement.', src:'uploads/cadran-cut.png',
+        home:{left:22,top:44,rot:-5}, placed:{left:49,top:57}, rot:0, z:8,
+        sizeHome:'min(15vw,144px)', sizePlaced:'min(19.5vw,190px)' },
+      { id:'crystal', tip:'Referme avec le verre saphir.', src:'uploads/saphire-cut.png',
+        home:{left:66,top:40,rot:8}, placed:{left:49,top:57}, rot:0, z:13,
+        sizeHome:'min(13.5vw,130px)', sizePlaced:'min(21vw,205px)' },
+      { id:'strapTop', tip:'Attache le brin du bracelet côté couronne.', src:'uploads/bracelethaut-tight.png',
+        home:{left:62,top:22,rot:-10}, placed:{left:49,top:46}, rot:-90, z:4,
+        sizeHome:'min(19vw,170px)', sizePlaced:'min(24vw,215px)', heightHome:'min(6.6vw,60px)', heightPlaced:'min(6.6vw,60px)' },
+      { id:'strapBottom', tip:"Attache l'autre brin du bracelet.", src:'uploads/braceletbas-tight.png',
+        home:{left:30,top:84,rot:6}, placed:{left:49,top:71}, rot:90, z:4,
+        sizeHome:'min(19vw,170px)', sizePlaced:'min(24vw,215px)', heightHome:'min(6.6vw,58px)', heightPlaced:'min(6.6vw,58px)' },
+    ],
+  },
+  2: {
+    label: 'Montre automatique',
+    targetImg: 'uploads/NIVEAU2-43b15ff0.jpg',
+    stepImages: {
+      mouvement:    { src:'uploads/s2-1.png', w:200, h:196 },
+      boitier:      { src:'uploads/s2-2.png', w:283, h:260 },
+      disquedate:   { src:'uploads/s2-3.png', w:283, h:260 },
+      cadran:       { src:'uploads/s2-4.png', w:283, h:257 },
+      aiguilles:    { src:'uploads/s2-5.png', w:283, h:257 },
+      lunette:      { src:'uploads/s2-6.png', w:250, h:279 },
+      couronne:     { src:'uploads/s2-fond-1.png', w:261, h:263 },
+      caseback:     { src:'uploads/s2-fond-1.png', w:261, h:263 },
+      braceletbas:  { src:'uploads/s2-strap1.png', w:272, h:383 },
+      bracelethaut: { src:'uploads/s2-7-3.png', w:252, h:440 },
+    },
+    milestoneCycle: {
+      caseback: [
+        { src:'uploads/s2-fond-1.png', w:261, h:263 },
+        { src:'uploads/s2-fond-2.png', w:61, h:232 },
+        { src:'uploads/s2-fond-3.png', w:242, h:263 },
+        { src:'uploads/s2-fond-1.png', w:261, h:263 },
+      ],
+      bracelethaut: [
+        { src:'uploads/s2-7-3.png', w:252, h:440 },
+        { src:'uploads/s2-7-1.png', w:160, h:452 },
+        { src:'uploads/s2-7-2.png', w:256, h:452 },
+        { src:'uploads/s2-7-3.png', w:252, h:440 },
+      ],
+    },
+    finalImages: {
+      cadran:   { src:'uploads/s2-7-3.png', w:252, h:440 },
+      profil:   { src:'uploads/s2-7-1.png', w:160, h:452 },
+      caseback: { src:'uploads/s2-7-2.png', w:256, h:452 },
+    },
+    steps: [
+      { id:'mouvement', tip:'Le cœur : pose le mouvement mécanique au centre de l’établi.', src:'uploads/p2-mouvement.png',
+        home:{left:76,top:18,rot:-6}, placed:{left:49,top:57}, rot:0, z:6,
+        sizeHome:'min(6.1vw,86px)', sizePlaced:'min(11.4vw,160px)' },
+      { id:'boitier', tip:'L’emboîtage : enchâsse le mouvement dans le boîtier acier.', src:'uploads/p2-boitier.png',
+        home:{left:88,top:33,rot:7}, placed:{left:49,top:57}, rot:0, z:5,
+        sizeHome:'min(5.6vw,78px)', heightHome:'min(6.2vw,87px)', sizePlaced:'min(14.6vw,205px)', heightPlaced:'min(16.4vw,229px)' },
+      { id:'disquedate', tip:'Les complications : glisse le disque de date sur le mouvement.', src:'uploads/p2-disquedate.png',
+        home:{left:89,top:52,rot:-4}, placed:{left:49,top:57}, rot:0, z:7,
+        sizeHome:'min(8vw,112px)', heightHome:'min(4.3vw,60px)', sizePlaced:'min(12.5vw,175px)', heightPlaced:'min(6.6vw,93px)' },
+      { id:'cadran', tip:'Le visage : pose le cadran guilloché, la date apparaît à 3h.', src:'uploads/p2-cadran.png',
+        home:{left:82,top:72,rot:5}, placed:{left:49,top:57}, rot:0, z:8,
+        sizeHome:'min(6.3vw,88px)', sizePlaced:'min(13.6vw,190px)' },
+      { id:'aiguilles', tip:'La lecture du temps : place le set d’aiguilles sur l’axe central.', src:'uploads/p2-aiguilles.png',
+        home:{left:68,top:86,rot:9}, placed:{left:49,top:57}, rot:0, z:10,
+        sizeHome:'min(7.7vw,108px)', heightHome:'min(3.3vw,46px)', sizePlaced:'min(10.7vw,150px)', heightPlaced:'min(4.6vw,64px)' },
+      { id:'verre', tip:'Le scellage : pose le verre saphir sur le cadran.', src:'uploads/p2-verre.png',
+        home:{left:49,top:88,rot:-7}, placed:{left:49,top:57}, rot:0, z:12,
+        sizeHome:'min(6.1vw,86px)', heightHome:'min(5.8vw,81px)', sizePlaced:'min(13.9vw,195px)', heightPlaced:'min(13.1vw,183px)' },
+      { id:'lunette', tip:'Verrouille le verre saphir avec la lunette fixe.', src:'uploads/p2-lunette.png',
+        home:{left:30,top:86,rot:6}, placed:{left:49,top:57}, rot:0, z:13,
+        sizeHome:'min(8vw,112px)', heightHome:'min(4.1vw,58px)', sizePlaced:'min(15.4vw,215px)', heightPlaced:'min(7.9vw,111px)' },
+      { id:'couronne', tip:'L’étanchéité : visse la couronne de remontoir sur le flanc.', src:'uploads/p2-couronne.png',
+        home:{left:15,top:72,rot:-5}, placed:{left:49,top:57}, rot:0, z:14,
+        sizeHome:'min(5.3vw,74px)', heightHome:'min(3.4vw,47px)', sizePlaced:'min(3vw,42px)', heightPlaced:'min(1.9vw,27px)' },
+      { id:'caseback', tip:'Retourne la montre et scelle le fond de boîtier plein.', src:'uploads/p2-caseback.png',
+        home:{left:9,top:52,rot:4}, placed:{left:49,top:57}, rot:0, z:15,
+        sizeHome:'min(5.9vw,82px)', heightHome:'min(5.8vw,81px)', sizePlaced:'min(13.6vw,190px)', heightPlaced:'min(13.4vw,188px)' },
+      { id:'braceletbas', tip:'L’habillage : fixe le brin de bracelet inférieur sur les cornes.', src:'uploads/p2-braceletbas.png',
+        home:{left:11,top:32,rot:-9}, placed:{left:49,top:74}, rot:90, z:4,
+        sizeHome:'min(9.3vw,130px)', heightHome:'min(2.3vw,32px)', sizePlaced:'min(13.6vw,190px)', heightPlaced:'min(3.4vw,47px)' },
+      { id:'bracelethaut', tip:'Fixe le brin supérieur avec sa boucle ardillon.', src:'uploads/p2-bracelethaut.png',
+        home:{left:24,top:17,rot:8}, placed:{left:49,top:40}, rot:-90, z:4,
+        sizeHome:'min(9.3vw,130px)', heightHome:'min(2.4vw,34px)', sizePlaced:'min(13.6vw,190px)', heightPlaced:'min(3.5vw,49px)' },
+    ],
+  },
+  3: {
+    label: 'Calibre automatique — vue éclatée',
+    exploded: true,
+    caseImg: 'uploads/p3-caseback.png',
+    layers: {
+      1: { name: 'Le Fond', sub: 'Fond de boîte, masse oscillante, vis' },
+      2: { name: 'Le Cœur', sub: 'Platine, rouages, pont' },
+      3: { name: 'La Face', sub: 'Cadran et aiguilles' },
+      4: { name: 'La Fermeture', sub: 'Verre, lunette, couronne' },
+    },
+    final3: [
+      { src: 'uploads/p3-final-face.png', w: 'min(21.4vw,300px)', h: 'min(22.5vw,315px)' },
+      { src: 'uploads/p3-final-34.png', w: 'min(28.6vw,400px)', h: 'min(18.1vw,253px)' },
+      { src: 'uploads/p3-final-profil.png', w: 'min(31.4vw,440px)', h: 'min(13.8vw,193px)' },
+    ],
+    steps: [
+      // ---------- COUCHE 1 : LE FOND ----------
+      { id:'caseback', layer:1, tip:'Couche 1 — Pose le fond de boîte au centre de la loupe : il servira de base.', src:'uploads/p3-caseback.png',
+        home:{left:12,top:26,rot:-8}, placed:{left:49,top:57}, rot:0, z:6,
+        sizeHome:'min(10.7vw,150px)', heightHome:'min(6.2vw,87px)', sizePlaced:'min(23.6vw,330px)', heightPlaced:'min(13.7vw,192px)' },
+      { id:'rotor', layer:1, tip:'La masse oscillante : centre le rotor sur son roulement à billes.', src:'uploads/p3-rotor.png',
+        home:{left:87,top:26,rot:7}, placed:{left:49,top:57}, rot:0, z:8,
+        sizeHome:'min(9.4vw,132px)', heightHome:'min(4.5vw,63px)', sizePlaced:'min(17.9vw,250px)', heightPlaced:'min(8.6vw,120px)' },
+      { id:'visrotor', layer:1, tip:'Verrouille le rotor avec sa vis centrale.', src:'uploads/p3-visrotor.png',
+        home:{left:12,top:47,rot:0}, placed:{left:49,top:52.4}, rot:0, z:9,
+        sizeHome:'min(2.6vw,36px)', heightHome:'min(3.1vw,44px)', sizePlaced:'min(3.1vw,44px)', heightPlaced:'min(3.9vw,54px)' },
+
+      // ---------- COUCHE 2 : LE CŒUR ----------
+      { id:'mainplate', layer:2, tip:'Couche 2 — La platine principale reçoit tout le rouage. Pose-la à plat.', src:'uploads/p3-mainplate.png',
+        home:{left:13,top:24,rot:-6}, placed:{left:49,top:57}, rot:0, z:11,
+        sizeHome:'min(10vw,140px)', heightHome:'min(6.8vw,95px)', sizePlaced:'min(21.4vw,300px)', heightPlaced:'min(14.6vw,204px)' },
+      { id:'barillet', layer:2, tip:'Le grand rouage : le barillet, réservoir d’énergie, se loge à gauche.', src:'uploads/p3-rouemoyenne.png',
+        home:{left:86,top:24,rot:8}, placed:{left:46.5,top:55}, rot:0, z:12,
+        sizeHome:'min(6.4vw,90px)', heightHome:'min(3.4vw,48px)', sizePlaced:'min(10.7vw,150px)', heightPlaced:'min(5.7vw,80px)' },
+      { id:'rouecentre', layer:2, tip:'Le moyen rouage : la roue de centre s’engrène au barillet, au centre.', src:'uploads/p3-rouecentre.png',
+        home:{left:13,top:42,rot:-4}, placed:{left:49,top:57.5}, rot:0, z:13,
+        sizeHome:'min(5.7vw,80px)', heightHome:'min(2.9vw,41px)', sizePlaced:'min(8.6vw,120px)', heightPlaced:'min(4.4vw,61px)' },
+      { id:'rouemoyenne', layer:2, tip:'Le petit rouage : la roue de moyenne transmet vers l’échappement.', src:'uploads/p3-rouecentre.png',
+        home:{left:86,top:42,rot:12}, placed:{left:55,top:60}, rot:24, z:14,
+        sizeHome:'min(4.6vw,64px)', heightHome:'min(2.3vw,33px)', sizePlaced:'min(6.4vw,90px)', heightPlaced:'min(3.3vw,46px)' },
+      { id:'rouechap', layer:2, tip:'La roue d’échappement découpe le temps. Place-la sous la roue de moyenne.', src:'uploads/p3-rouechap.png',
+        home:{left:13,top:60,rot:6}, placed:{left:52.5,top:62}, rot:0, z:15,
+        sizeHome:'min(4.6vw,64px)', heightHome:'min(4.3vw,60px)', sizePlaced:'min(7.1vw,100px)', heightPlaced:'min(6.7vw,94px)' },
+      { id:'pont', layer:2, tip:'Le pont : la plaque de maintien coiffe les rouages et tient leurs pivots.', src:'uploads/p3-pont.png',
+        home:{left:86,top:60,rot:-7}, placed:{left:49,top:53}, rot:0, z:16,
+        sizeHome:'min(9.3vw,130px)', heightHome:'min(4.5vw,63px)', sizePlaced:'min(17.9vw,250px)', heightPlaced:'min(8.6vw,121px)' },
+      { id:'vispont1', layer:2, tip:'Première vis de pont, côté barillet.', src:'uploads/p3-vispont.png',
+        home:{left:13,top:77,rot:0}, placed:{left:42.5,top:51.6}, rot:0, z:17,
+        sizeHome:'min(2.1vw,30px)', heightHome:'min(2.1vw,30px)', sizePlaced:'min(1.9vw,26px)', heightPlaced:'min(1.9vw,26px)' },
+      { id:'vispont2', layer:2, tip:'Seconde vis de pont, côté échappement. Le mécanisme est bloqué.', src:'uploads/p3-vispont.png',
+        home:{left:86,top:77,rot:0}, placed:{left:55.5,top:51.6}, rot:0, z:18,
+        sizeHome:'min(2.1vw,30px)', heightHome:'min(2.1vw,30px)', sizePlaced:'min(1.9vw,26px)', heightPlaced:'min(1.9vw,26px)' },
+
+      // ---------- COUCHE 3 : LA FACE ----------
+      { id:'cadran', layer:3, tip:'Couche 3 — Le cadran vient masquer le mouvement. Centre-le sur l’axe.', src:'uploads/p3-cadran.png',
+        home:{left:13,top:28,rot:-5}, placed:{left:49,top:57}, rot:0, z:22,
+        sizeHome:'min(8.6vw,120px)', heightHome:'min(8.7vw,122px)', sizePlaced:'min(17.9vw,250px)', heightPlaced:'min(18.1vw,254px)' },
+      { id:'aigheure', layer:3, tip:'L’aiguille des heures se chasse sur le canon central.', src:'uploads/p3-aigheure.png',
+        home:{left:86,top:31,rot:10}, placed:{left:49,top:57}, rot:-52, z:24, pivot:16,
+        sizeHome:'min(7.1vw,100px)', heightHome:'min(1.6vw,23px)', sizePlaced:'min(7.9vw,110px)', heightPlaced:'min(1.8vw,25px)' },
+      { id:'aigminute', layer:3, tip:'L’aiguille des minutes, plus longue, se pose par-dessus.', src:'uploads/p3-aigminute.png',
+        home:{left:13,top:52,rot:-12}, placed:{left:49,top:57}, rot:38, z:25, pivot:4,
+        sizeHome:'min(8.6vw,120px)', heightHome:'min(1.1vw,15px)', sizePlaced:'min(9.3vw,130px)', heightPlaced:'min(1.2vw,16px)' },
+      { id:'trotteuse', layer:3, tip:'La trotteuse bleuie : dernier étage de l’axe, elle bat les secondes.', src:'uploads/p3-trotteuse.png',
+        home:{left:86,top:52,rot:6}, placed:{left:49,top:57}, rot:112, z:26, pivot:13,
+        sizeHome:'min(9vw,126px)', heightHome:'min(1.2vw,17px)', sizePlaced:'min(9.6vw,134px)', heightPlaced:'min(1.3vw,19px)' },
+
+      // ---------- COUCHE 4 : LA FERMETURE ----------
+      { id:'verre', layer:4, tip:'Couche 4 — Dépose le verre saphir sur le cadran, sans le toucher.', src:'uploads/p3-verre.png',
+        home:{left:13,top:34,rot:0}, placed:{left:49,top:57}, rot:0, z:30,
+        sizeHome:'min(8.6vw,120px)', heightHome:'min(8.6vw,120px)', sizePlaced:'min(18.7vw,262px)', heightPlaced:'min(18.8vw,263px)' },
+      { id:'lunette', layer:4, tip:'La lunette sertit le verre et ferme le boîtier.', src:'uploads/p3-lunette.png',
+        home:{left:86,top:34,rot:0}, placed:{left:49,top:57}, rot:0, z:32,
+        sizeHome:'min(9.3vw,130px)', heightHome:'min(9.2vw,129px)', sizePlaced:'min(20.4vw,285px)', heightPlaced:'min(20.2vw,283px)' },
+      { id:'couronne', layer:4, tip:'Dernière pièce : visse la couronne et sa tige à 3 heures.', src:'uploads/p3-couronne.png',
+        home:{left:13,top:64,rot:0}, placed:{left:60.5,top:57}, rot:0, z:34,
+        sizeHome:'min(3.6vw,50px)', heightHome:'min(3.7vw,51px)', sizePlaced:'min(3.7vw,52px)', heightPlaced:'min(3.8vw,53px)' },
+    ],
+  },
+  // ============ NIVEAU 4 — BOSS : squelette, 22 pièces, plateau scrollable ============
+  // Assets : uploads/p4-*.png (découpés en alpha). tray:true => plateau à droite au lieu de pièces éparpillées.
+  4: {
+    label: 'Squelette — plateau libre',
+    exploded: true,
+    tray: true,
+    noHints: true,
+    final3: [
+      { src: 'uploads/p4-final-face.png', w: 'min(23.6vw,330px)', h: 'min(23.2vw,324px)' },
+      { src: 'uploads/p4-final-34.png', w: 'min(32.9vw,460px)', h: 'min(22.1vw,309px)' },
+      { src: 'uploads/p4-final-profil.png', w: 'min(35.7vw,500px)', h: 'min(18.5vw,259px)' },
+    ],
+    steps: [
+      // ---- Couche 1 : La Base ----
+      { id:'base', label:'Anneau de fond de boîte', src:'uploads/p4-base.png',
+        placed:{left:49,top:57}, rot:0, z:6, sizePlaced:'min(23.6vw,330px)', heightPlaced:'min(12.4vw,173px)' },
+      { id:'rotor', label:'Rotor squelette', src:'uploads/p4-rotor.png',
+        placed:{left:49,top:57}, rot:0, z:8, sizePlaced:'min(16.4vw,230px)', heightPlaced:'min(11.1vw,156px)' },
+      { id:'visrotor', label:'Vis du rotor', src:'uploads/p4-visrotor.png',
+        placed:{left:49,top:57}, rot:0, z:9, sizePlaced:'min(2.9vw,40px)', heightPlaced:'min(2.9vw,41px)' },
+      // ---- Couche 2 : Le Cœur mécanique ----
+      { id:'platine', label:'Platine principale squelette', src:'uploads/p4-platine.png',
+        placed:{left:49,top:57}, rot:0, z:11, sizePlaced:'min(20vw,280px)', heightPlaced:'min(20.2vw,283px)' },
+      { id:'barillet', label:'Barillet (ressort visible)', src:'uploads/p4-barillet.png',
+        placed:{left:44,top:53.5}, rot:0, z:12, sizePlaced:'min(9.3vw,130px)', heightPlaced:'min(6.7vw,94px)' },
+      { id:'rouecentre', label:'Roue de centre', src:'uploads/p4-rouecentre.png',
+        placed:{left:49,top:58}, rot:0, z:13, sizePlaced:'min(8.6vw,120px)', heightPlaced:'min(4.4vw,61px)' },
+      { id:'rouemoyenne', label:'Roue de moyenne', src:'uploads/p4-rouemoyenne.png',
+        placed:{left:54,top:61}, rot:0, z:14, sizePlaced:'min(6.4vw,90px)', heightPlaced:'min(5.3vw,75px)' },
+      { id:'rouechap', label:"Roue d'échappement", src:'uploads/p4-rouechap.png',
+        placed:{left:51.5,top:64}, rot:0, z:15, sizePlaced:'min(6.1vw,86px)', heightPlaced:'min(4.4vw,61px)' },
+      { id:'balancier', label:'Balancier', src:'uploads/p4-balancier.png',
+        placed:{left:44.5,top:61.5}, rot:0, z:16, sizePlaced:'min(8.6vw,120px)', heightPlaced:'min(6.6vw,92px)' },
+      { id:'pontsq', label:'Pont squelette principal', src:'uploads/p4-pontsquelette.png',
+        placed:{left:49,top:56}, rot:0, z:18, sizePlaced:'min(17.1vw,240px)', heightPlaced:'min(9.1vw,128px)' },
+      { id:'pontbal', label:'Pont du balancier', src:'uploads/p4-pontbalancier.png',
+        placed:{left:44.5,top:61.5}, rot:0, z:19, sizePlaced:'min(9.3vw,130px)', heightPlaced:'min(3.2vw,45px)' },
+      // 4 vis : même groupe => ordre libre entre elles
+      { id:'vis1', label:'Vis de fixation', group:'vis', src:'uploads/p4-vis.png',
+        placed:{left:42.5,top:53}, rot:0, z:22, sizePlaced:'min(1.9vw,26px)', heightPlaced:'min(1.9vw,26px)' },
+      { id:'vis2', label:'Vis de fixation', group:'vis', src:'uploads/p4-vis.png',
+        placed:{left:55.5,top:53}, rot:0, z:23, sizePlaced:'min(1.9vw,26px)', heightPlaced:'min(1.9vw,26px)' },
+      { id:'vis3', label:'Vis de fixation', group:'vis', src:'uploads/p4-vis.png',
+        placed:{left:41.5,top:63}, rot:0, z:24, sizePlaced:'min(1.9vw,26px)', heightPlaced:'min(1.9vw,26px)' },
+      { id:'vis4', label:'Vis de fixation', group:'vis', src:'uploads/p4-vis.png',
+        placed:{left:55,top:64}, rot:0, z:25, sizePlaced:'min(1.9vw,26px)', heightPlaced:'min(1.9vw,26px)' },
+      // ---- Couche 3 : La Face ajourée ----
+      { id:'anneaucadran', label:'Anneau du cadran', src:'uploads/p4-anneaucadran.png',
+        placed:{left:49,top:57}, rot:0, z:28, sizePlaced:'min(19.3vw,270px)', heightPlaced:'min(19.6vw,274px)' },
+      { id:'aigheure', label:'Aiguille des heures', src:'uploads/p4-aigminute.png',
+        placed:{left:49,top:57}, rot:-54, z:30, pivot:13, sizePlaced:'min(6.4vw,90px)', heightPlaced:'min(1.7vw,24px)' },
+      { id:'aigminute', label:'Aiguille des minutes', src:'uploads/p4-aigminute.png',
+        placed:{left:49,top:57}, rot:36, z:31, pivot:13, sizePlaced:'min(8.6vw,120px)', heightPlaced:'min(2.3vw,32px)' },
+      { id:'trotteuse', label:'Trotteuse', src:'uploads/p4-trotteuse.png',
+        placed:{left:49,top:57}, rot:118, z:32, pivot:22, sizePlaced:'min(9vw,126px)', heightPlaced:'min(1.2vw,17px)' },
+      // ---- Couche 4 : La Fermeture ----
+      { id:'verre', label:'Verre saphir', src:'uploads/p4-verre.png',
+        placed:{left:49,top:57}, rot:0, z:36, sizePlaced:'min(19.3vw,270px)', heightPlaced:'min(11vw,155px)' },
+      { id:'lunette', label:'Lunette squelette', src:'uploads/p4-lunette.png',
+        placed:{left:49,top:57}, rot:0, z:38, sizePlaced:'min(21.4vw,300px)', heightPlaced:'min(21.9vw,307px)' },
+      { id:'couronne', label:'Couronne', src:'uploads/p4-couronne.png',
+        placed:{left:60,top:57.5}, rot:180, z:40, sizePlaced:'min(6.4vw,90px)', heightPlaced:'min(3.3vw,46px)' },
+    ],
+  },
+};
+
+// Plateau (rack vertical à droite) : 2 colonnes × 6 rangées visibles, en % de l'établi
+const TRAY = { x0: 87.2, dx: 7.4, y0: 25.5, dy: 9.9, rows: 6, cols: 2 };
+
+// ===================== MODE CRÉATIF — catalogue d'inventaire =====================
+// Boîte de composition : 620 × 900 unités de design. Toutes les valeurs sont en % de cette boîte.
+// Pour ajouter une pièce : ajoute une entrée dans la catégorie voulue (src = asset détouré, filter = variante de finition).
+const CREA = {
+  tabs: [['boitier', 'Boîtiers'], ['cadran', 'Cadrans'], ['aiguilles', 'Aiguilles'], ['lunette', 'Lunettes'], ['couronne', 'Couronnes'], ['bracelet', 'Bracelets']],
+  boitier: [
+    { id: 'acier', label: 'Acier poli', src: 'uploads/p2-boitier.png' },
+    { id: 'noir', label: 'Céramique noire', src: 'uploads/p2-boitier.png', filter: 'brightness(.30) saturate(.28) contrast(1.22)' },
+    { id: 'or', label: 'Or rose', src: 'uploads/p2-boitier.png', filter: 'sepia(.72) saturate(1.85) hue-rotate(-14deg) brightness(1.03)' },
+  ],
+  cadran: [
+    { id: 'guilloche', label: 'Guilloché', src: 'uploads/p2-cadran.png' },
+    { id: 'soleille', label: 'Soleillé', src: 'uploads/p3-cadran.png' },
+    { id: 'creme', label: 'Crème vintage', src: 'uploads/p3-cadran.png', filter: 'sepia(.5) saturate(1.3) brightness(1.07)' },
+    { id: 'squelette', label: 'Squelette', src: 'uploads/p4-anneaucadran.png', backing: true },
+  ],
+  aiguilles: [
+    { id: 'classique', label: 'Acier & bleu', thumb: 'uploads/p3-aigminute.png', set: [
+      { src: 'uploads/p3-aigheure.png', w: 12.6, h: 2.3, rot: 212, pivot: 16 },
+      { src: 'uploads/p3-aigminute.png', w: 16.9, h: 1.4, rot: -30, pivot: 3 },
+      { src: 'uploads/p3-trotteuse.png', w: 20.4, h: 2.0, rot: 90, pivot: 13 } ] },
+    { id: 'squelette', label: 'Or rose ajouré', thumb: 'uploads/p4-aigminute.png', set: [
+      { src: 'uploads/p4-aigminute.png', w: 12.2, h: 2.8, rot: 212, pivot: 13 },
+      { src: 'uploads/p4-aigminute.png', w: 17.8, h: 3.3, rot: -30, pivot: 13 },
+      { src: 'uploads/p4-trotteuse.png', w: 20.4, h: 1.9, rot: 90, pivot: 22 } ] },
+  ],
+  lunette: [
+    { id: 'acier', label: 'Acier', src: 'uploads/p3-lunette.png' },
+    { id: 'noire', label: 'Céramique & or', src: 'uploads/p4-lunette.png' },
+    { id: 'or', label: 'Or rose', src: 'uploads/p3-lunette.png', filter: 'sepia(.72) saturate(1.85) hue-rotate(-14deg)' },
+  ],
+  couronne: [
+    { id: 'cannelee', label: 'Cannelée', src: 'uploads/p3-couronne.png', w: 7.4, h: 5.1, x: 77 },
+    { id: 'tube', label: 'Tube acier', src: 'uploads/p2-couronne.png', w: 9, h: 5.7, x: 77.5 },
+    { id: 'noire', label: 'Noire & or', src: 'uploads/p4-couronne.png', w: 12.9, h: 4.6, x: 79, rot: 180 },
+  ],
+  bracelet: [
+    { id: 'acier', label: 'Acier brossé', src: 'uploads/pc-bracelet-acier.png', w: 35, h: 89.4 },
+    { id: 'caoutchouc', label: 'Caoutchouc', src: 'uploads/pc-bracelet-caoutchouc.png', w: 27.4, h: 89.4 },
+    { id: 'aucun', label: 'Sans bracelet', src: null },
+  ],
+};
+
+const CREA_DEFAULT = { boitier: 'acier', cadran: 'guilloche', aiguilles: 'classique', lunette: 'acier', couronne: 'cannelee', bracelet: 'acier' };
+
+const PARTICLE_COLORS = ['oklch(0.85 0.14 90)', 'oklch(0.9 0.05 90)', 'oklch(0.75 0.16 85)'];
+
+class Component extends DCLogic {
+  state = {
+    screen: 'hub',
+    level: 1,
+    placedIds: [],
+    activeId: null,
+    dragging: false,
+    dragX: 0,
+    dragY: 0,
+    particles: [],
+    shaking: false,
+    successGlow: false,
+    failGlow: false,
+    completed: false,
+    helpActive: false,
+    tipOverride: null,
+    introPhase: 'play',
+    finalAngle: 'cadran',
+    cycleImg: null,
+    preloaded: false,
+    layerBanner: null,
+    final3: false,
+    final3Idx: 0,
+    trayRow: 0,
+    returningId: null,
+    trayOrder: [],
+    errCount: 0,
+    creative: Object.assign({}, CREA_DEFAULT),
+    creaTab: 'boitier',
+    creaPhase: 'edit',
+    creaName: '',
+    creaPop: '',
+    popAlt: false,
+    collection: [],
+    par: { x: 0, y: 0 },
+  };
+
+  componentDidMount() {
+    try {
+      const raw = localStorage.getItem('timeless.collection');
+      if (raw) this.setState({ collection: JSON.parse(raw) || [] });
+    } catch (e) {}
+    window.addEventListener('deviceorientation', this.onTilt);
+  }
+
+  // ---- Niveau 4 : validation stricte (avec groupes d'ordre libre) ----
+  isAcceptable(id) {
+    const steps = this.currentSteps();
+    const placed = this.state.placedIds;
+    const next = steps[placed.length];
+    if (!next) return false;
+    if (next.group) {
+      const st = steps.find((x) => x.id === id);
+      return !!st && st.group === next.group && !placed.includes(id);
+    }
+    return id === next.id;
+  }
+
+  // ---- Retour au plateau (tween) + son d'erreur ----
+  returnToTray = (id, isError) => {
+    this.setState((st) => ({ dragging: false, returningId: id, failGlow: !!isError,
+      errCount: isError ? st.errCount + 1 : st.errCount,
+      tipOverride: isError ? "Pas encore : une pièce d'une couche inférieure doit venir avant." : null }));
+    if (isError) this.playTink();
+    requestAnimationFrame(() => this.setState({ dragX: 0, dragY: 0 }));
+    setTimeout(() => this.setState({ returningId: null, activeId: null, failGlow: false }), 540);
+    if (isError) setTimeout(() => this.setState((s) => (s.tipOverride ? { tipOverride: null } : null)), 2400);
+  };
+
+  playTink = () => {
+    const ac = this.ac(); if (!ac) return;
+    const t = ac.currentTime;
+    [2450, 3350].forEach((f, i) => {
+      const o = ac.createOscillator(); o.type = 'triangle'; o.frequency.value = f;
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(i ? 0.05 : 0.11, t + 0.005);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.19);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.2);
+    });
+  };
+
+  // Ordre d'affichage du plateau : mélange léger (déplacement max ~3 cases) calculé une fois par partie
+  shuffleTray(level) {
+    const ids = LEVELS[level].steps.map((s) => s.id);
+    for (let i = 0; i < ids.length - 1; i++) {
+      if (Math.random() < 0.62) {
+        const j = Math.min(ids.length - 1, i + 1 + Math.floor(Math.random() * 3));
+        const t = ids[i]; ids[i] = ids[j]; ids[j] = t;
+      }
+    }
+    return ids;
+  }
+
+  trayLayout() {
+    const L = LEVELS[this.state.level];
+    if (!L.tray) return null;
+    const order = this.state.trayOrder && this.state.trayOrder.length ? this.state.trayOrder : L.steps.map((s) => s.id);
+    const map = {};
+    order.filter((id) => !this.state.placedIds.includes(id)).forEach((id, i) => { map[id] = i; });
+    return map;
+  }
+
+  // Aide : met en surbrillance la bonne pièce et fait défiler le plateau jusqu'à elle
+  giveHint = () => {
+    const steps = this.currentSteps();
+    const next = steps[this.state.placedIds.length];
+    if (!next) return;
+    const slot = (this._trayMap || {})[next.id];
+    if (slot != null) {
+      const row = Math.floor(slot / TRAY.cols);
+      const target = Math.max(0, Math.min(this.trayMaxRow(), row - 2));
+      this.setState({ trayRow: target });
+    }
+    this.playClick(false);
+    this.setState({ helpActive: true, errCount: 0, tipOverride: 'Indice : ' + (next.label || 'la pièce surlignée') + ' — c\u2019est la prochaine.' });
+    clearTimeout(this._hintT);
+    this._hintT = setTimeout(() => this.setState({ helpActive: false, tipOverride: null }), 3200);
+  };
+  trayMaxRow() {
+    const n = Object.keys(this._trayMap || {}).length;
+    return Math.max(0, Math.ceil(n / TRAY.cols) - TRAY.rows);
+  }
+  scrollTray = (dir) => this.setState((s) => ({ trayRow: Math.max(0, Math.min(this.trayMaxRow(), s.trayRow + dir)) }));
+  onTrayWheel = (e) => { if (Math.abs(e.deltaY) > 4) this.scrollTray(e.deltaY > 0 ? 1 : -1); };
+
+  // --- audio: mechanical click, no external asset ---
+  ac() {
+    if (this._ac === undefined) {
+      try { this._ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { this._ac = null; }
+    }
+    if (this._ac && this._ac.state === 'suspended') this._ac.resume();
+    return this._ac;
+  }
+  playClick = (strong) => {
+    const ac = this.ac(); if (!ac) return;
+    const t = ac.currentTime;
+    const len = Math.floor(ac.sampleRate * 0.06);
+    const buf = ac.createBuffer(1, len, ac.sampleRate);
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, strong ? 4 : 7);
+    const src = ac.createBufferSource(); src.buffer = buf;
+    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = strong ? 850 : 1900; bp.Q.value = 5;
+    const g = ac.createGain(); g.gain.value = strong ? 0.5 : 0.3;
+    src.connect(bp); bp.connect(g); g.connect(ac.destination); src.start(t);
+    if (strong) {
+      const o = ac.createOscillator(); o.type = 'sine';
+      o.frequency.setValueAtTime(190, t); o.frequency.exponentialRampToValueAtTime(64, t + 0.2);
+      const g2 = ac.createGain(); g2.gain.setValueAtTime(0.22, t); g2.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+      o.connect(g2); g2.connect(ac.destination); o.start(t); o.stop(t + 0.28);
+    }
+  };
+
+  currentLayer() {
+    const steps = this.currentSteps();
+    const next = steps[this.state.placedIds.length];
+    return next ? (next.layer || 1) : (steps[steps.length - 1].layer || 1);
+  }
+
+  showBanner = (n) => {
+    const L = LEVELS[this.state.level];
+    const info = (L.layers || {})[n];
+    if (!info) return;
+    clearTimeout(this._bannerT);
+    this.setState({ layerBanner: { n, name: info.name, sub: info.sub } });
+    this._bannerT = setTimeout(() => this.setState({ layerBanner: null }), 2300);
+  };
+
+  activateLoupe = () => {
+    this.playClick(true);
+    this.setState({ introPhase: 'zoom' });
+    this._introT1 = setTimeout(() => { this.setState({ introPhase: 'play' }); this.showBanner(1); }, 950);
+  };
+
+  startFinalCycle = () => {
+    clearInterval(this._f3int);
+    this._f3int = setInterval(() => this.setState((s) => ({ final3Idx: (s.final3Idx + 1) % 3 })), 2400);
+  };
+
+  componentWillUnmount() {
+    window.removeEventListener('deviceorientation', this.onTilt);
+    clearInterval(this._f3int);
+    clearTimeout(this._bannerT); clearTimeout(this._introT1); clearTimeout(this._introT2);
+  }
+
+  setFinalAngle = (angle) => this.setState({ finalAngle: angle });
+
+  constructor(props) {
+    super(props);
+    this.stageRef = React.createRef();
+  }
+
+  currentSteps() { return LEVELS[this.state.level].steps; }
+  stepById(id) { return this.currentSteps().find((s) => s.id === id); }
+
+  makeDown = (id) => (e) => {
+    if (this.state.placedIds.includes(id)) return;
+    this._lastX = e.clientX;
+    this._lastY = e.clientY;
+    window.addEventListener('pointermove', this.onPointerMove);
+    window.addEventListener('pointerup', this.onPointerUp);
+    this.setState({ dragging: true, activeId: id, dragX: 0, dragY: 0 });
+  };
+
+  onPointerMove = (e) => {
+    if (!this.state.dragging) return;
+    const dx = e.clientX - this._lastX, dy = e.clientY - this._lastY;
+    this._lastX = e.clientX;
+    this._lastY = e.clientY;
+    this.setState((s) => ({ dragX: s.dragX + dx, dragY: s.dragY + dy }));
+  };
+
+  onPointerUp = (e) => {
+    if (!this.state.dragging) return;
+    window.removeEventListener('pointermove', this.onPointerMove);
+    window.removeEventListener('pointerup', this.onPointerUp);
+    const id = this.state.activeId;
+    const steps = this.currentSteps();
+    const activeStep = steps.find((st) => st.id === id);
+    const pointerPos = { x: e.clientX, y: e.clientY };
+    const stageRect = this.stageRef.current.getBoundingClientRect();
+    const targetFrac = activeStep ? activeStep.placed : { left: 49, top: 57 };
+    const stageCenter = { x: stageRect.left + stageRect.width * (targetFrac.left / 100), y: stageRect.top + stageRect.height * (targetFrac.top / 100) };
+    const dist = Math.hypot(pointerPos.x - stageCenter.x, pointerPos.y - stageCenter.y);
+    const threshold = Math.min(stageRect.width, stageRect.height) * 0.16;
+
+    const isTray = !!LEVELS[this.state.level].tray;
+    if (dist >= threshold && isTray) { this.returnToTray(id, false); return; }
+    if (dist < threshold) {
+      if (this.isAcceptable(id)) {
+        const originX = ((pointerPos.x - stageRect.left) / stageRect.width) * 100;
+        const originY = ((pointerPos.y - stageRect.top) / stageRect.height) * 100;
+        const particles = Array.from({ length: 12 }).map((_, i) => {
+          const angle = (Math.PI * 2 * i) / 12 + Math.random() * 0.3;
+          const dist2 = 4 + Math.random() * 5;
+          return {
+            id: `${Date.now()}-${i}`,
+            x: originX,
+            y: originY,
+            size: 4 + Math.random() * 4,
+            color: PARTICLE_COLORS[i % PARTICLE_COLORS.length],
+            tx: Math.cos(angle) * dist2 * 10,
+            ty: Math.sin(angle) * dist2 * 10,
+          };
+        });
+        const newPlaced = [...this.state.placedIds, id];
+        this.setState({
+          placedIds: newPlaced,
+          dragging: false,
+          activeId: null,
+          dragX: 0,
+          dragY: 0,
+          particles,
+          shaking: true,
+          successGlow: true,
+          returningId: null,
+          errCount: 0,
+          tipOverride: LEVELS[this.state.level].noHints ? '✓ ' + activeStep.label : null,
+        });
+        if (LEVELS[this.state.level].noHints) setTimeout(() => this.setState((st) => (st.tipOverride && st.tipOverride[0] === '✓' ? { tipOverride: null } : null)), 1900);
+        setTimeout(() => this.setState({ shaking: false, successGlow: false }), 500);
+        setTimeout(() => this.setState((s) => ({ particles: s.particles.filter((p) => !particles.includes(p)) })), 900);
+        const L = LEVELS[this.state.level];
+        this.playClick(!!L.exploded && activeStep.layer !== (steps[newPlaced.length] || {}).layer);
+        const cycle = L.milestoneCycle && L.milestoneCycle[id];
+        const done = newPlaced.length === steps.length;
+        if (L.exploded && !done) {
+          const nextStep = steps[newPlaced.length];
+          if (nextStep && nextStep.layer !== activeStep.layer) setTimeout(() => this.showBanner(nextStep.layer), 420);
+        }
+        if (done) {
+          if (L.final3) {
+            setTimeout(() => { this.setState({ final3: true, final3Idx: 0 }); this.startFinalCycle(); }, 700);
+            setTimeout(() => this.setState({ completed: true }), 2600);
+          } else {
+            setTimeout(() => this.setState({ completed: true }), cycle ? 3800 : 500);
+          }
+        }
+        if (cycle) {
+          this.setState({ cycleImg: cycle[0] });
+          setTimeout(() => this.setState({ cycleImg: cycle[1] }), 1000);
+          setTimeout(() => this.setState({ cycleImg: cycle[2] }), 1900);
+          setTimeout(() => this.setState({ cycleImg: cycle[3] || cycle[0] }), 2800);
+          setTimeout(() => this.setState({ cycleImg: null }), 3700);
+        }
+      } else if (isTray) {
+        this.setState({ shaking: true });
+        setTimeout(() => this.setState({ shaking: false }), 420);
+        this.returnToTray(id, true);
+      } else {
+        this.setState({ dragging: false, activeId: null, dragX: 0, dragY: 0, failGlow: true, tipOverride: "Pas encore... essaie une autre pièce, ou touche l'aide." });
+        setTimeout(() => this.setState({ failGlow: false }), 500);
+        setTimeout(() => this.setState((s) => (s.tipOverride ? { tipOverride: null } : null)), 1800);
+      }
+    } else {
+      this.setState({ dragging: false, activeId: null, dragX: 0, dragY: 0 });
+    }
+  };
+
+  toggleHelp = () => {
+    this.setState((s) => ({ helpActive: !s.helpActive }));
+    setTimeout(() => this.setState({ helpActive: false }), 2600);
+  };
+
+  resetGame = () => {
+    clearTimeout(this._introT1); clearTimeout(this._introT2); clearTimeout(this._bannerT); clearInterval(this._f3int);
+    this.setState({ placedIds: [], particles: [], completed: false, dragging: false, activeId: null, dragX: 0, dragY: 0, helpActive: false, tipOverride: null, introPhase: 'play', layerBanner: null, final3: false, final3Idx: 0, trayRow: 0, returningId: null });
+  };
+
+  goToHub = () => this.setState({ screen: 'hub' });
+  goToLevels = () => { this.resetGame(); this.setState({ screen: 'levels' }); };
+  startLevel = (level) => {
+    this.resetGame();
+    const L = LEVELS[level];
+    if (L.tray) {
+      this.setState({ screen: 'game', level, introPhase: 'play', trayRow: 0, errCount: 0, trayOrder: this.shuffleTray(level) });
+    } else if (L.exploded) {
+      this.setState({ screen: 'game', level, introPhase: 'bubble' });
+    } else {
+      this.setState({ screen: 'game', level, introPhase: 'preview' });
+      this._introT1 = setTimeout(() => this.setState({ introPhase: 'scatter' }), 1500);
+      this._introT2 = setTimeout(() => this.setState({ introPhase: 'play' }), 2150);
+    }
+    const urls = new Set([L.targetImg, L.caseImg, ...L.steps.map((s) => s.src),
+      ...Object.values(L.stepImages || {}).map((v) => v.src),
+      ...Object.values(L.finalImages || {}).map((v) => v.src),
+      ...(L.final3 || []).map((v) => v.src)]);
+    urls.forEach((u) => { if (u) { const img = new Image(); img.src = u; } });
+  };
+  startLevel1 = () => this.startLevel(1);
+  startLevel2 = () => this.startLevel(2);
+  startLevel3 = () => this.startLevel(3);
+  startLevel4 = () => this.startLevel(4);
+  restartLevel = () => { this.startLevel(this.state.level); };
+  goToCreatif = () => this.setState({ screen: 'creatif' });
+  goToCollection = () => this.setState({ screen: 'collection' });
+
+  getMilestoneIndex(level) {
+    const stepImages = level.stepImages || {};
+    const steps = level.steps;
+    const s = this.state;
+    let milestoneIndex = -1;
+    for (let i = 0; i < s.placedIds.length; i++) {
+      if (stepImages[steps[i].id]) milestoneIndex = i;
+    }
+    return milestoneIndex;
+  }
+
+  buildStyle(step, index, hideUpToIndex) {
+    const s = this.state;
+    const exploded = !!LEVELS[s.level].exploded;
+    const id = step.id;
+    const placed = s.placedIds.includes(id);
+    const dragging = s.dragging && s.activeId === id;
+    const preview = s.introPhase === 'preview';
+    const gated = s.introPhase === 'bubble' || s.introPhase === 'zoom';
+    const futureLayer = exploded && !placed && (step.layer || 1) > this.currentLayer();
+    const stackIdx = placed ? s.placedIds.indexOf(id) : 0;
+    const pivot = step.pivot == null ? 50 : step.pivot;
+    // --- plateau scrollable (niveau 4) : la pièce non posée vit dans le rack ---
+    const tray = !!LEVELS[s.level].tray;
+    const returning = s.returningId === id;
+    const trayed = tray && !placed;
+    let trayHidden = false, trayPos = null;
+    if (trayed) {
+      const slot = (this._trayMap || {})[id] || 0;
+      const row = Math.floor(slot / TRAY.cols) - s.trayRow;
+      trayPos = { left: TRAY.x0 + (slot % TRAY.cols) * TRAY.dx, top: TRAY.y0 + row * TRAY.dy };
+      trayHidden = (row < 0 || row > TRAY.rows - 1) && !dragging && !returning;
+    }
+    const pos = placed ? step.placed : trayed ? trayPos : preview ? step.placed : step.home;
+    const rot = placed ? step.rot : trayed ? 0 : preview ? 0 : step.home.rot;
+    const z = placed ? step.z : dragging || returning ? 60 : 40;
+    const tiltX = dragging ? Math.max(-14, Math.min(14, -s.dragY * 0.15)) : 0;
+    const tiltY = dragging ? Math.max(-14, Math.min(14, s.dragX * 0.15)) : 0;
+    const dragT = dragging
+      ? `translate3d(${s.dragX}px, ${s.dragY}px, 0) scale(1.14) rotateX(${tiltX}deg) rotateY(${tiltY}deg)`
+      : returning ? `translate3d(${s.dragX}px, ${s.dragY}px, 0)` : 'translate3d(0,0,0)';
+    const transition = dragging ? 'none'
+      : returning ? 'left .5s cubic-bezier(.34,1.15,.64,1), top .5s cubic-bezier(.34,1.15,.64,1), transform .5s cubic-bezier(.34,1.15,.64,1), opacity .15s ease'
+      : 'left .22s cubic-bezier(.22,1,.36,1), top .22s cubic-bezier(.22,1,.36,1), transform .22s cubic-bezier(.22,1,.36,1), opacity .15s ease';
+    const steps = this.currentSteps();
+    const nextId = steps[s.placedIds.length] && steps[s.placedIds.length].id;
+    const helpGlow = s.helpActive && !placed && id === nextId ? 'box-shadow:0 0 0 5px oklch(0.85 0.16 90 / .85), 0 0 26px oklch(0.85 0.16 90 / .8) !important;' : '';
+    const warmGrade = 'sepia(.1) saturate(1.08) brightness(.99) contrast(1.03)';
+    // Exploded view: each new layer sits higher on Z and casts a deeper shadow on the parts below.
+    const shadowDepth = exploded && placed
+      ? `drop-shadow(0 ${(3 + stackIdx * 0.85).toFixed(1)}px ${(4 + stackIdx * 1.1).toFixed(1)}px rgba(12,8,4,.55))`
+      : `drop-shadow(0 ${dragging ? 26 : placed ? 4 : 9}px ${dragging ? 22 : placed ? 7 : 11}px rgba(20,12,6,${dragging ? 0.5 : placed ? 0.35 : 0.4}))`;
+    const shadowFilter = `filter:${warmGrade} ${dragging ? 'drop-shadow(0 26px 22px rgba(20,12,6,.5))' : shadowDepth};`;
+    const lift = exploded && placed ? ` translateZ(${(4 + stackIdx * 2.1).toFixed(1)}px)` : '';
+    const bigNow = placed || preview || (trayed && (dragging || returning));
+    const trayBox = 'min(4.6vw,64px)';
+    const w = bigNow ? step.sizePlaced : trayed ? trayBox : step.sizeHome;
+    const h = bigNow ? (step.heightPlaced || w) : trayed ? trayBox : (step.heightHome || w);
+    const frozenHidden = placed && hideUpToIndex != null && index <= hideUpToIndex;
+    const opacity = frozenHidden || gated || futureLayer || trayHidden ? 0 : (preview && !placed ? 0 : 1);
+    const opTransition = exploded ? 'opacity .45s ease' : 'opacity 0s';
+    const pointerEvents = placed || futureLayer || trayHidden || s.introPhase !== 'play' ? 'none' : 'auto';
+    return `position:absolute; left:${pos.left}%; top:${pos.top}%; width:${w}; height:${h}; opacity:${opacity}; background-image:url(${step.src}); background-size:contain; background-repeat:no-repeat; background-position:center; pointer-events:${pointerEvents}; transform-origin:${pivot}% 50%; transform:translate(-${pivot}%,-50%) ${dragT} rotate(${rot}deg)${lift}; transition:${transition.replace('opacity .15s ease', opTransition)}, width .3s ease, height .3s ease; z-index:${z}; cursor:${placed ? 'default' : 'grab'}; touch-action:none; ${shadowFilter} ${helpGlow}`;
+  }
+
+  // ===================== MODE CRÉATIF — moteur de compositing =====================
+  creaPick(cat, id) { return (CREA[cat] || []).find((o) => o.id === id) || (CREA[cat] || [])[0]; }
+
+  // Fabrique une couche. x/y = centre en % de la boîte 620×900 ; pivot décale l'origine de rotation (aiguilles).
+  creaLayer(o) {
+    const pv = o.pivot == null ? 50 : o.pivot;
+    const bg = o.bg ? `background:${o.bg};` : `background-image:url(${o.src}); background-size:contain; background-repeat:no-repeat; background-position:center;`;
+    return `position:absolute; left:${o.x}%; top:${o.y}%; width:${o.w}%; height:${o.h}%; ${bg} transform-origin:${pv}% 50%; transform:translate(-${pv}%,-50%) rotate(${o.rot || 0}deg)${o.extraT || ''}; z-index:${o.z}; pointer-events:none; ${o.filter ? `filter:${o.filter};` : ''} ${o.extra || ''}`;
+  }
+
+  // Ombre projetée générée par le code : silhouette noircie, floutée et décalée de la pièce elle-même.
+  creaShadow(o, dx, dy, blur, alpha) {
+    return this.creaLayer(Object.assign({}, o, {
+      x: o.x + dx, y: o.y + dy, z: o.z - 1,
+      filter: `brightness(0) blur(${blur}px) opacity(${alpha})`,
+    }));
+  }
+
+  buildWatchLayers(cfg, par) {
+    const px = (par && par.x) || 0, py = (par && par.y) || 0;
+    const L = [];
+    const add = (key, o) => L.push({ k: key, style: this.creaLayer(o) });
+
+    // Z-0 — bracelet déployé à plat (deux brins, celui du haut retourné), fondu aux extrémités
+    const br = this.creaPick('bracelet', cfg.bracelet);
+    if (br && br.src) {
+      const fade = 'mask-image:linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%); -webkit-mask-image:linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%);';
+      const base = { src: br.src, w: br.w || 27.4, h: br.h || 89.4, x: 50, z: 0, extra: fade };
+      L.push({ k: 'strapTop', style: this.creaLayer(Object.assign({}, base, { y: -11.3, rot: 180 })) });
+      L.push({ k: 'strapBot', style: this.creaLayer(Object.assign({}, base, { y: 106.9 })) });
+    }
+
+    // Z-1 — boîtier (+ son ombre portée sur le bracelet)
+    const bo = this.creaPick('boitier', cfg.boitier);
+    const caseO = { src: bo.src, w: 54.8, h: 42.2, x: 50, y: 50, z: 20, filter: bo.filter };
+    L.push({ k: 'caseShadow', style: this.creaShadow(Object.assign({}, caseO, { z: 16, filter: null }), 0, 1.6, 9, 0.42) });
+    add('case', caseO);
+
+    // Z-2 — cadran (fond de mouvement sombre si cadran squelette)
+    const ca = this.creaPick('cadran', cfg.cadran);
+    if (ca.backing) add('dialBack', { bg: 'radial-gradient(circle at 40% 32%, oklch(0.30 0.01 60), oklch(0.14 0.008 55) 62%, oklch(0.08 0.005 50)), repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,255,255,.05) 0deg .6deg, transparent .6deg 9deg)', w: 34, h: 23.4, x: 50, y: 50, z: 28, extra: 'border-radius:50%;' });
+    add('dial', { src: ca.src, w: 36, h: 24.8, x: 50, y: 50, z: 30, filter: ca.filter });
+
+    // Z-3 — ombres dynamiques des aiguilles : elles creusent l'espace entre cadran et aiguilles
+    const ai = this.creaPick('aiguilles', cfg.aiguilles);
+    ai.set.forEach((hd, i) => {
+      const o = { src: hd.src, w: hd.w, h: hd.h, x: 50, y: 50, rot: hd.rot, pivot: hd.pivot, z: 41 + i };
+      L.push({ k: 'handShadow' + i, style: this.creaShadow(o, 0.5, 0.7, 2.6, 0.42) });
+    });
+    // Z-4 — aiguilles (heures, minutes, secondes)
+    ai.set.forEach((hd, i) => add('hand' + i, { src: hd.src, w: hd.w, h: hd.h, x: 50, y: 50, rot: hd.rot, pivot: hd.pivot, z: 50 + i }));
+    add('pinion', { bg: 'radial-gradient(circle at 42% 38%, oklch(0.95 0.02 90), oklch(0.55 0.02 80) 55%, oklch(0.25 0.01 70))', w: 1.5, h: 1.03, x: 50, y: 50, z: 55, extra: 'border-radius:50%; box-shadow:0 1px 3px rgba(0,0,0,.6);' });
+
+    // Z-5 — lunette (+ ombre projetée sur le cadran)
+    const lu = this.creaPick('lunette', cfg.lunette);
+    const bezO = { src: lu.src, w: 42.5, h: 29.3, x: 50, y: 50, z: 70, filter: lu.filter };
+    L.push({ k: 'bezShadow', style: this.creaShadow(Object.assign({}, bezO, { z: 66, filter: null }), 0, 0.5, 4, 0.34) });
+    add('bezel', bezO);
+
+    // Z-6 — couronne
+    const cr = this.creaPick('couronne', cfg.couronne);
+    add('crown', { src: cr.src, w: cr.w, h: cr.h, x: cr.x, y: 50, rot: cr.rot || 0, z: 80, filter: cr.filter });
+
+    // Z-7 — verre saphir + calque de reflet en fusion « screen » (le noir devient transparent)
+    add('glass', { src: 'uploads/p3-verre.png', w: 38, h: 26.2, x: 50, y: 50, z: 90, extra: 'opacity:.5;' });
+    add('glare', {
+      bg: 'radial-gradient(circle at 30% 24%, rgba(255,255,255,.42), rgba(255,255,255,.06) 38%, transparent 58%), linear-gradient(118deg, transparent 26%, rgba(255,255,255,.26) 36%, rgba(255,255,255,.04) 44%, transparent 52%, rgba(255,255,255,.10) 63%, transparent 70%)',
+      w: 38, h: 26.2, x: 50 + px * 1.1, y: 50 + py * 0.8, z: 100,
+      extra: `border-radius:50%; mix-blend-mode:screen; transition:left .18s linear, top .18s linear;`,
+    });
+    return L;
+  }
+
+  setCrea = (cat, id) => {
+    this.playClick(false);
+    if (navigator.vibrate) { try { navigator.vibrate(12); } catch (e) {} }
+    this.setState((s) => ({ creative: Object.assign({}, s.creative, { [cat]: id }), popAlt: !s.popAlt }));
+  };
+  setCreaTab = (tab) => { this.playClick(false); this.setState({ creaTab: tab }); };
+
+  onStageMove = (e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width - 0.5) * 2;
+    const y = ((e.clientY - r.top) / r.height - 0.5) * 2;
+    if (this._parRaf) return;
+    this._parRaf = requestAnimationFrame(() => { this._parRaf = null; this.setState({ par: { x, y } }); });
+  };
+  onTilt = (e) => {
+    const x = Math.max(-1, Math.min(1, (e.gamma || 0) / 30));
+    const y = Math.max(-1, Math.min(1, ((e.beta || 0) - 45) / 30));
+    this.setState({ par: { x, y } });
+  };
+
+  finishCreation = () => {
+    this.playClick(true);
+    this.setState({ creaPhase: 'reveal' });
+    setTimeout(() => this.setState({ creaPhase: 'name' }), 1700);
+  };
+  onNameInput = (e) => this.setState({ creaName: e.target.value });
+  saveCreation = () => {
+    const s = this.state;
+    const name = (s.creaName || '').trim() || 'Sans nom';
+    const entry = { name, cfg: Object.assign({}, s.creative), date: Date.now() };
+    const collection = [entry].concat(s.collection || []);
+    this.setState({ collection, screen: 'collection', creaPhase: 'edit', creaName: '' });
+    try { localStorage.setItem('timeless.collection', JSON.stringify(collection)); } catch (e) {}
+    this.playClick(true);
+  };
+  backToCreative = () => this.setState({ creaPhase: 'edit' });
+
+  renderVals() {
+    const s = this.state;
+    const level = LEVELS[s.level];
+    this._trayMap = this.trayLayout();
+    const steps = level.steps;
+    const placedIds = s.placedIds;
+    const currentIndex = placedIds.length;
+    const completed = s.completed;
+    const currentStep = steps[currentIndex];
+    const milestoneIndex = this.getMilestoneIndex(level);
+    const isFinal = completed && !!level.finalImages;
+    const finalImgs = level.finalImages || {};
+    const milestoneImg = (!isFinal && milestoneIndex >= 0 && level.stepImages) ? (s.cycleImg || level.stepImages[steps[milestoneIndex].id]) : null;
+    const box = (v) => `width:min(${(v.w / 14).toFixed(1)}vw,${v.w}px); height:min(${(v.h / 14).toFixed(1)}vw,${v.h}px);`;
+    const grade = 'sepia(.1) saturate(1.08) brightness(.99) contrast(1.03)';
+    const finalVis = isFinal ? finalImgs[s.finalAngle] : null;
+
+    return {
+      isHub: s.screen === 'hub',
+      isLevels: s.screen === 'levels',
+      isGame: s.screen === 'game',
+      isCreatif: s.screen === 'creatif',
+      isCollection: s.screen === 'collection',
+      goToHub: this.goToHub,
+      goToLevels: this.goToLevels,
+      startLevel1: this.startLevel1,
+      startLevel2: this.startLevel2,
+      startLevel3: this.startLevel3,
+      startLevel4: this.startLevel4,
+      goToCreatif: this.goToCreatif,
+
+      // ---- Mode Créatif ----
+      creaTabs: CREA.tabs.map(([id, label]) => ({
+        id, label, onClick: () => this.setCreaTab(id),
+        style: `padding:9px 15px; border-radius:999px; cursor:pointer; font-size:clamp(11px,1.15vw,13px); letter-spacing:.6px; white-space:nowrap; transition:all .25s cubic-bezier(.22,1,.36,1); border:1px solid ${s.creaTab === id ? 'oklch(0.85 0.14 90 / .75)' : 'oklch(1 0 0 / .1)'}; background:${s.creaTab === id ? 'linear-gradient(180deg, oklch(0.42 0.06 80), oklch(0.3 0.04 70))' : 'oklch(0.24 0.015 50 / .6)'}; color:${s.creaTab === id ? 'oklch(0.97 0.02 90)' : 'oklch(0.82 0.02 85 / .72)'}; font-weight:${s.creaTab === id ? 600 : 500};`,
+      })),
+      creaOptions: (CREA[s.creaTab] || []).map((o) => {
+        const sel = s.creative[s.creaTab] === o.id;
+        return {
+          id: o.id, label: o.label, onClick: () => this.setCrea(s.creaTab, o.id),
+          style: `width:clamp(66px,7.2vw,86px); flex:0 0 auto; display:flex; flex-direction:column; align-items:center; gap:7px; padding:9px 6px 8px; border-radius:14px; cursor:pointer; transition:all .3s cubic-bezier(.22,1,.36,1); border:1px solid ${sel ? 'oklch(0.85 0.14 90 / .85)' : 'oklch(1 0 0 / .08)'}; background:${sel ? 'oklch(0.3 0.03 70 / .85)' : 'oklch(0.19 0.012 45 / .6)'}; box-shadow:${sel ? '0 0 0 1px oklch(0.85 0.14 90 / .3), 0 8px 18px rgba(0,0,0,.4)' : 'none'}; transform:translateY(${sel ? -3 : 0}px);`,
+          thumbStyle: `width:100%; height:clamp(34px,3.6vw,44px); background-image:url(${o.thumb || o.src || ''}); background-size:contain; background-repeat:no-repeat; background-position:center; ${o.filter ? `filter:${o.filter};` : ''} ${!o.src && !o.thumb ? 'border:1px dashed oklch(1 0 0 / .25); border-radius:8px;' : ''}`,
+          labelStyle: `font-size:clamp(9px,.95vw,11px); line-height:1.25; text-align:center; color:${sel ? 'oklch(0.95 0.03 88)' : 'oklch(0.8 0.02 85 / .7)'};`,
+        };
+      }),
+      watchLayers: this.buildWatchLayers(s.creative, s.par),
+      watchBoxStyle: `position:relative; width:min(38vw,380px); aspect-ratio:620/900; transform:rotateY(${(s.par.x * 3.4).toFixed(2)}deg) rotateX(${(-s.par.y * 3).toFixed(2)}deg) scale(${s.creaPhase === 'edit' ? 1 : 1.08}); transform-style:preserve-3d; transition:transform .9s cubic-bezier(.22,1,.36,1);`,
+      popWrapStyle: `position:absolute; inset:0; animation:${s.popAlt ? 'popIn' : 'popInB'} .5s cubic-bezier(.34,1.5,.5,1);`,
+      creaPopKey: s.creaPop,
+      creaEdit: s.creaPhase === 'edit',
+      creaReveal: s.creaPhase === 'reveal',
+      creaNaming: s.creaPhase === 'name',
+      creaName: s.creaName,
+      onStageMove: this.onStageMove,
+      onNameInput: this.onNameInput,
+      finishCreation: this.finishCreation,
+      saveCreation: this.saveCreation,
+      backToCreative: this.backToCreative,
+      collectionCards: (s.collection || []).map((c, i) => ({
+        name: c.name, layers: this.buildWatchLayers(c.cfg, { x: 0, y: 0 }), key: 'c' + i,
+      })),
+      hasCollection: (s.collection || []).length > 0,
+      goToCollection: this.goToCollection,
+
+      stageRef: this.stageRef,
+      stepsForDots: steps.map((step, i) => ({
+        color: i < currentIndex || completed ? 'oklch(0.8 0.14 145)' : i === currentIndex ? 'oklch(0.85 0.14 90)' : 'oklch(1 0 0 / 0.15)',
+      })),
+      currentTip: s.tipOverride || (level.noHints
+        ? "Plateau : 22 pièces en vrac. À toi de déduire l'ordre d'assemblage."
+        : (currentStep ? currentStep.tip : '')),
+      completed,
+      shakeStyleAttr: s.shaking ? 'animation: shakeStage .4s ease;' : '',
+      guideRingVisibility: completed ? 'display:none;' : 'display:block;',
+      glowStyleAttr: s.successGlow ? 'animation: glowPulse .5s ease-out;' : 'opacity:0;',
+      failStyleAttr: s.failGlow ? 'animation: failPulse .5s ease-out;' : 'opacity:0;',
+      particles: s.particles,
+
+      pieces: steps.map((step, i) => ({
+        id: step.id,
+        src: step.src,
+        style: this.buildStyle(step, i, (isFinal || s.final3) ? steps.length - 1 : milestoneIndex),
+        onDown: this.makeDown(step.id),
+      })),
+
+      // ---- Niveau 3 : vue éclatée ----
+      isExploded: !!level.layers,
+      showHud: !s.final3,
+      isBubble: level.exploded && s.introPhase === 'bubble',
+      isZoom: level.exploded && s.introPhase === 'zoom',
+      activateLoupe: this.activateLoupe,
+      precisionStyle: `position:absolute; inset:0; z-index:1; pointer-events:none; opacity:${level.exploded && s.introPhase !== 'bubble' ? 1 : 0}; transition:opacity .8s ease; backdrop-filter:blur(3.5px) brightness(.6) saturate(.85); -webkit-backdrop-filter:blur(3.5px) brightness(.6) saturate(.85); background:radial-gradient(circle at 49% 57%, rgba(6,5,4,.05) 14%, rgba(6,5,4,.45) 48%, rgba(4,3,3,.78) 100%);`,
+      gridStyle: `position:absolute; left:49%; top:57%; width:min(48vw,500px); height:min(48vw,500px); transform:translate(-50%,-50%); border-radius:50%; z-index:2; pointer-events:none; opacity:${level.exploded && (s.introPhase === 'play' || s.final3) ? 1 : 0}; transition:opacity 1s ease .15s; border:1px solid oklch(0.85 0.12 90 / .22); box-shadow:inset 0 0 70px oklch(0.85 0.12 90 / .09), 0 0 40px oklch(0.85 0.12 90 / .06); background:repeating-conic-gradient(from 0deg at 50% 50%, oklch(0.88 0.12 90 / .13) 0deg .4deg, transparent .4deg 12deg); mask-image:radial-gradient(circle, transparent 70%, #000 78%, #000 96%, transparent 99.5%); -webkit-mask-image:radial-gradient(circle, transparent 70%, #000 78%, #000 96%, transparent 99.5%); animation:gridSpin 120s linear infinite;`,
+      // ---- Niveau 4 : plateau scrollable ----
+      hasTray: !!level.tray && !s.final3,
+      trayRemaining: String(Object.keys(this._trayMap || {}).length) + ' pièces',
+      finalTitle: level.tray ? 'SQUELETTE TIMELESS · 22 PIÈCES' : 'CALIBRE TIMELESS · 18 PIÈCES',
+      finalSub: level.tray ? 'Ordre déduit sans indice — maîtrise complète' : 'Assemblage de précision validé',
+      showHint: !!level.tray && s.errCount >= 2 && !s.final3,
+      giveHint: this.giveHint,
+      scrollTrayUp: () => this.scrollTray(-1),
+      scrollTrayDown: () => this.scrollTray(1),
+      onTrayWheel: this.onTrayWheel,
+      trayUpStyle: `opacity:${s.trayRow > 0 ? 1 : 0.25}; transition:opacity .25s;`,
+      trayDownStyle: `opacity:${s.trayRow < this.trayMaxRow() ? 1 : 0.25}; transition:opacity .25s;`,
+
+      hasBanner: !!s.layerBanner,
+      bannerTitle: s.layerBanner ? `COUCHE ${s.layerBanner.n} / 4` : '',
+      bannerName: s.layerBanner ? s.layerBanner.name : '',
+      bannerSub: s.layerBanner ? s.layerBanner.sub : '',
+      layerLabel: level.layers ? `Couche ${this.currentLayer()} / 4 · ${(level.layers[this.currentLayer()] || {}).name || ''}` : '',
+      isFinal3: s.final3,
+      final3Pieces: (level.final3 || []).map((v, i) => ({
+        style: `position:absolute; left:50%; top:52%; width:${v.w}; height:${v.h}; transform:translate(-50%,-50%) scale(${i === s.final3Idx ? 1 : 0.94}); background-image:url(${v.src}); background-size:contain; background-repeat:no-repeat; background-position:center; opacity:${i === s.final3Idx ? 1 : 0}; transition:opacity 1.1s ease, transform 1.6s cubic-bezier(.22,1,.36,1); filter:${grade} drop-shadow(0 26px 34px rgba(8,5,3,.6));`,
+      })),
+      caseImg: level.caseImg,
+      previewImgStyle: `width:min(46vw,300px); aspect-ratio:2672/1600; border-radius:14px; box-shadow:0 24px 50px rgba(0,0,0,.5); background-image:url(${level.targetImg}); background-size:cover; background-position:center;`,
+      caseStyle: `position:absolute; left:49%; top:57%; width:min(26vw,260px); height:min(26vw,260px); transition:opacity .6s ease; opacity:${!level.caseImg || milestoneIndex >= 0 || isFinal ? 0 : (level.exploded ? (s.introPhase === 'bubble' || s.introPhase === 'zoom' ? 1 : 0) : 1)}; background-image:url(${level.caseImg || ''}); background-size:contain; background-repeat:no-repeat; background-position:center; transform:translate(-50%,-50%); z-index:5; filter:drop-shadow(0 14px 18px rgba(0,0,0,.4));`,
+      previewImg: level.targetImg,
+
+      hasMilestone: !isFinal && milestoneIndex >= 0,
+      milestoneStyle: milestoneImg ? `position:absolute; left:49%; top:57%; ${box(milestoneImg)} transform:translate(-50%,-50%); z-index:9; background-image:url(${milestoneImg.src}); background-size:contain; background-repeat:no-repeat; background-position:center; filter:${grade} drop-shadow(0 14px 18px rgba(0,0,0,.4));` : '',
+
+      isFinalAssembled: isFinal,
+      finalMainStyle: isFinal ? `position:absolute; left:49%; top:56%; ${box(finalVis)} transform:translate(-50%,-50%); z-index:9; background-image:url(${finalVis.src}); background-size:contain; background-repeat:no-repeat; background-position:center; filter:${grade} drop-shadow(0 14px 22px rgba(0,0,0,.45));` : '',
+      finalAngle: s.finalAngle,
+      finalBubbles: isFinal ? ['profil', 'caseback', 'cadran'].filter((k) => k !== s.finalAngle).map((k, i) => ({
+        key: k, src: finalImgs[k].src, onClick: () => this.setFinalAngle(k), delay: `${300 + i * 220}ms`,
+      })) : [],
+
+      onPointerMove: this.onPointerMove,
+      onPointerUp: this.onPointerUp,
+      toggleHelp: this.toggleHelp,
+      resetGame: this.resetGame,
+      restartLevel: this.restartLevel,
+      isPreview: s.introPhase === 'preview',
+    };
+  }
+}
+
+</script>
+</body>
+</html>
