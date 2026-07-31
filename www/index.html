@@ -70,6 +70,16 @@
 
   <div style="position:relative; width:min(100%, calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px) * 2672 / 1600)); max-width:1400px; aspect-ratio:2672/1600; border-radius:18px; overflow:hidden; box-shadow:0 50px 100px rgba(0,0,0,.6); background-image:url('uploads/decor.jpg'); background-size:cover; background-position:center;">
 
+    <sc-if value="{{!preloaded}}" hint-placeholder-val="{{true}}">
+      <div style="position:absolute; inset:0; z-index:999; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22px; background:oklch(0.09 0.012 45);">
+        <div style="color:oklch(0.95 0.02 85); font-size:clamp(20px,3vw,30px); font-weight:500; letter-spacing:4px; font-family:Georgia, 'Times New Roman', serif;">L'Atelier du Temps</div>
+        <div style="width:min(46vw,220px); height:3px; border-radius:3px; background:oklch(1 0 0 / .12); overflow:hidden;">
+          <div style="height:100%; width:{{loadPct}}%; background:linear-gradient(90deg, oklch(0.7 0.12 85), oklch(0.85 0.14 90)); transition:width .2s ease;"></div>
+        </div>
+        <div style="color:oklch(0.8 0.02 85 / .55); font-size:11px; letter-spacing:2px; text-transform:uppercase;">Préparation de l'établi…</div>
+      </div>
+    </sc-if>
+
     <div style="position:absolute; inset:0; z-index:1; pointer-events:none; mask-image:radial-gradient(ellipse 8.4% 12% at 91.2% 84.9%, #000 42%, rgba(0,0,0,.55) 70%, transparent 100%); -webkit-mask-image:radial-gradient(ellipse 8.4% 12% at 91.2% 84.9%, #000 42%, rgba(0,0,0,.55) 70%, transparent 100%);">
       <div style="position:absolute; inset:0; background-image:url('uploads/decor.jpg'); background-size:cover; background-position:center; transform:translateY(11.5%);"></div>
     </div>
@@ -656,6 +666,29 @@ const CREA_DEFAULT = { boitier: 'acier', cadran: 'guilloche', aiguilles: 'classi
 
 const PARTICLE_COLORS = ['oklch(0.85 0.14 90)', 'oklch(0.9 0.05 90)', 'oklch(0.75 0.16 85)'];
 
+// Toutes les images du jeu (4 niveaux + catalogue créatif + décor), pour un préchargement complet au démarrage.
+function ALL_ASSET_URLS() {
+  const urls = new Set(['uploads/decor.jpg']);
+  Object.values(LEVELS).forEach((L) => {
+    if (L.targetImg) urls.add(L.targetImg);
+    if (L.caseImg) urls.add(L.caseImg);
+    (L.steps || []).forEach((s) => { if (s.src) urls.add(s.src); });
+    Object.values(L.stepImages || {}).forEach((v) => urls.add(v.src));
+    Object.values(L.milestoneCycle || {}).forEach((arr) => arr.forEach((v) => urls.add(v.src)));
+    Object.values(L.finalImages || {}).forEach((v) => urls.add(v.src));
+    (L.final3 || []).forEach((v) => urls.add(v.src));
+  });
+  Object.keys(CREA).forEach((cat) => {
+    if (cat === 'tabs') return;
+    CREA[cat].forEach((item) => {
+      if (item.src) urls.add(item.src);
+      if (item.thumb) urls.add(item.thumb);
+      if (item.set) item.set.forEach((p) => { if (p.src) urls.add(p.src); });
+    });
+  });
+  return Array.from(urls);
+}
+
 class Component extends DCLogic {
   state = {
     screen: 'hub',
@@ -676,6 +709,7 @@ class Component extends DCLogic {
     finalAngle: 'cadran',
     cycleImg: null,
     preloaded: false,
+    loadPct: 0,
     layerBanner: null,
     final3: false,
     final3Idx: 0,
@@ -699,6 +733,28 @@ class Component extends DCLogic {
       if (raw) this.setState({ collection: JSON.parse(raw) || [] });
     } catch (e) {}
     window.addEventListener('deviceorientation', this.onTilt);
+
+    // Préchargement complet avant d'afficher quoi que ce soit : plus aucun "pop-in" d'image.
+    const urls = ALL_ASSET_URLS();
+    const total = urls.length;
+    let loaded = 0;
+    const markDone = () => {
+      loaded++;
+      this.setState({ loadPct: Math.round((loaded / total) * 100) });
+      if (loaded >= total) this.setState({ preloaded: true });
+    };
+    if (total === 0) {
+      this.setState({ preloaded: true });
+    } else {
+      urls.forEach((u) => {
+        const img = new Image();
+        img.onload = markDone;
+        img.onerror = markDone;
+        img.src = u;
+      });
+    }
+    // Filet de sécurité : si un asset ne charge jamais, on affiche quand même le jeu.
+    this._preloadFallback = setTimeout(() => this.setState({ preloaded: true }), 8000);
   }
 
   // ---- Niveau 4 : validation stricte (avec groupes d'ordre libre) ----
@@ -837,7 +893,7 @@ class Component extends DCLogic {
   componentWillUnmount() {
     window.removeEventListener('deviceorientation', this.onTilt);
     clearInterval(this._f3int);
-    clearTimeout(this._bannerT); clearTimeout(this._introT1); clearTimeout(this._introT2);
+    clearTimeout(this._bannerT); clearTimeout(this._introT1); clearTimeout(this._introT2); clearTimeout(this._preloadFallback);
   }
 
   setFinalAngle = (angle) => this.setState({ finalAngle: angle });
