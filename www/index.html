@@ -36,6 +36,7 @@
     @keyframes noteIn { 0% { opacity:0; transform: translateY(18px) rotate(-2.5deg) scale(.94);} 100% { opacity:1; transform: translateY(0) rotate(-1.2deg) scale(1);} }
     @keyframes sweepRing { 0% { opacity:0; transform: translate(-50%,-50%) scale(.15);} 25% { opacity:.9;} 100% { opacity:0; transform: translate(-50%,-50%) scale(1.5);} }
     @keyframes bannerSlide { 0% { opacity:0; transform: translate(-50%,14px);} 18% { opacity:1; transform: translate(-50%,0);} 82% { opacity:1; transform: translate(-50%,0);} 100% { opacity:0; transform: translate(-50%,-10px);} }
+    @keyframes spinOnly { from { transform: rotate(0deg);} to { transform: rotate(360deg);} }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin:0; height:100%; overflow:hidden; position:fixed; inset:0; width:100%;
@@ -70,13 +71,9 @@
 
   <div style="position:relative; width:min(100%, calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px) * 2672 / 1600)); max-width:1400px; aspect-ratio:2672/1600; border-radius:18px; overflow:hidden; box-shadow:0 50px 100px rgba(0,0,0,.6); background-image:url('uploads/decor.jpg'); background-size:cover; background-position:center;">
 
-    <sc-if value="{{!preloaded}}" hint-placeholder-val="{{true}}">
-      <div style="position:absolute; inset:0; z-index:999; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22px; background:oklch(0.09 0.012 45);">
-        <div style="color:oklch(0.95 0.02 85); font-size:clamp(20px,3vw,30px); font-weight:500; letter-spacing:4px; font-family:Georgia, 'Times New Roman', serif;">L'Atelier du Temps</div>
-        <div style="width:min(46vw,220px); height:3px; border-radius:3px; background:oklch(1 0 0 / .12); overflow:hidden;">
-          <div style="height:100%; width:{{loadPct}}%; background:linear-gradient(90deg, oklch(0.7 0.12 85), oklch(0.85 0.14 90)); transition:width .2s ease;"></div>
-        </div>
-        <div style="color:oklch(0.8 0.02 85 / .55); font-size:11px; letter-spacing:2px; text-transform:uppercase;">Préparation de l'établi…</div>
+    <sc-if value="{{sceneLoading}}" hint-placeholder-val="{{false}}">
+      <div style="position:absolute; inset:0; z-index:999; display:flex; align-items:center; justify-content:center; background:oklch(0.09 0.012 45 / .96); animation:floatIn .25s ease;">
+        <div style="width:34px; height:34px; border-radius:50%; border:3px solid oklch(1 0 0 / .15); border-top-color:oklch(0.85 0.14 90); animation:spinOnly .7s linear infinite;"></div>
       </div>
     </sc-if>
 
@@ -666,18 +663,22 @@ const CREA_DEFAULT = { boitier: 'acier', cadran: 'guilloche', aiguilles: 'classi
 
 const PARTICLE_COLORS = ['oklch(0.85 0.14 90)', 'oklch(0.9 0.05 90)', 'oklch(0.75 0.16 85)'];
 
-// Toutes les images du jeu (4 niveaux + catalogue créatif + décor), pour un préchargement complet au démarrage.
-function ALL_ASSET_URLS() {
-  const urls = new Set(['uploads/decor.jpg']);
-  Object.values(LEVELS).forEach((L) => {
-    if (L.targetImg) urls.add(L.targetImg);
-    if (L.caseImg) urls.add(L.caseImg);
-    (L.steps || []).forEach((s) => { if (s.src) urls.add(s.src); });
-    Object.values(L.stepImages || {}).forEach((v) => urls.add(v.src));
-    Object.values(L.milestoneCycle || {}).forEach((arr) => arr.forEach((v) => urls.add(v.src)));
-    Object.values(L.finalImages || {}).forEach((v) => urls.add(v.src));
-    (L.final3 || []).forEach((v) => urls.add(v.src));
-  });
+// Images d'un seul niveau (petit lot, ~1-4 Mo) : c'est tout ce qu'on attend avant d'ouvrir ce niveau.
+function levelUrls(L) {
+  const urls = new Set();
+  if (L.targetImg) urls.add(L.targetImg);
+  if (L.caseImg) urls.add(L.caseImg);
+  (L.steps || []).forEach((s) => { if (s.src) urls.add(s.src); });
+  Object.values(L.stepImages || {}).forEach((v) => urls.add(v.src));
+  Object.values(L.milestoneCycle || {}).forEach((arr) => arr.forEach((v) => urls.add(v.src)));
+  Object.values(L.finalImages || {}).forEach((v) => urls.add(v.src));
+  (L.final3 || []).forEach((v) => urls.add(v.src));
+  return Array.from(urls);
+}
+
+// Images du catalogue Mode Créatif.
+function creaUrls() {
+  const urls = new Set();
   Object.keys(CREA).forEach((cat) => {
     if (cat === 'tabs') return;
     CREA[cat].forEach((item) => {
@@ -687,6 +688,24 @@ function ALL_ASSET_URLS() {
     });
   });
   return Array.from(urls);
+}
+
+// Toutes les images du jeu, pour le réchauffement de cache en arrière-plan (non bloquant).
+function ALL_ASSET_URLS() {
+  const urls = new Set(['uploads/decor.jpg', ...creaUrls()]);
+  Object.values(LEVELS).forEach((L) => levelUrls(L).forEach((u) => urls.add(u)));
+  return Array.from(urls);
+}
+
+// Précharge une liste d'urls et résout quand toutes sont prêtes (chargées ou en erreur).
+function preloadUrls(urls) {
+  if (!urls.length) return Promise.resolve();
+  return Promise.all(urls.map((u) => new Promise((resolve) => {
+    const img = new Image();
+    img.onload = resolve;
+    img.onerror = resolve;
+    img.src = u;
+  })));
 }
 
 class Component extends DCLogic {
@@ -708,8 +727,7 @@ class Component extends DCLogic {
     introPhase: 'play',
     finalAngle: 'cadran',
     cycleImg: null,
-    preloaded: false,
-    loadPct: 0,
+    sceneLoading: false,
     layerBanner: null,
     final3: false,
     final3Idx: 0,
@@ -734,27 +752,15 @@ class Component extends DCLogic {
     } catch (e) {}
     window.addEventListener('deviceorientation', this.onTilt);
 
-    // Préchargement complet avant d'afficher quoi que ce soit : plus aucun "pop-in" d'image.
-    const urls = ALL_ASSET_URLS();
-    const total = urls.length;
-    let loaded = 0;
-    const markDone = () => {
-      loaded++;
-      this.setState({ loadPct: Math.round((loaded / total) * 100) });
-      if (loaded >= total) this.setState({ preloaded: true });
-    };
-    if (total === 0) {
-      this.setState({ preloaded: true });
-    } else {
-      urls.forEach((u) => {
-        const img = new Image();
-        img.onload = markDone;
-        img.onerror = markDone;
-        img.src = u;
-      });
-    }
-    // Filet de sécurité : si un asset ne charge jamais, on affiche quand même le jeu.
-    this._preloadFallback = setTimeout(() => this.setState({ preloaded: true }), 8000);
+    // Réchauffe le cache en arrière-plan pendant que l'utilisateur regarde l'accueil : ne bloque jamais l'affichage.
+    // On garde la trace des urls déjà chargées pour savoir, à l'entrée d'un niveau, si on peut sauter l'attente.
+    this._warmedUrls = new Set();
+    ALL_ASSET_URLS().forEach((u) => {
+      const img = new Image();
+      img.onload = () => this._warmedUrls.add(u);
+      img.onerror = () => this._warmedUrls.add(u);
+      img.src = u;
+    });
   }
 
   // ---- Niveau 4 : validation stricte (avec groupes d'ordre libre) ----
@@ -893,7 +899,7 @@ class Component extends DCLogic {
   componentWillUnmount() {
     window.removeEventListener('deviceorientation', this.onTilt);
     clearInterval(this._f3int);
-    clearTimeout(this._bannerT); clearTimeout(this._introT1); clearTimeout(this._introT2); clearTimeout(this._preloadFallback);
+    clearTimeout(this._bannerT); clearTimeout(this._introT1); clearTimeout(this._introT2);
   }
 
   setFinalAngle = (angle) => this.setState({ finalAngle: angle });
@@ -1025,27 +1031,34 @@ class Component extends DCLogic {
   startLevel = (level) => {
     this.resetGame();
     const L = LEVELS[level];
+    // Le lot d'images de CE niveau est petit (1-4 Mo) et, la plupart du temps, déjà réchauffé
+    // par le préchargement d'arrière-plan lancé au montage — donc quasi instantané ici.
+    const alreadyLoaded = levelUrls(L).every((u) => this._warmedUrls && this._warmedUrls.has(u));
     if (L.tray) {
-      this.setState({ screen: 'game', level, introPhase: 'play', trayRow: 0, errCount: 0, trayOrder: this.shuffleTray(level) });
+      this.setState({ screen: 'game', level, introPhase: 'play', trayRow: 0, errCount: 0, trayOrder: this.shuffleTray(level), sceneLoading: !alreadyLoaded });
     } else if (L.exploded) {
-      this.setState({ screen: 'game', level, introPhase: 'bubble' });
+      this.setState({ screen: 'game', level, introPhase: 'bubble', sceneLoading: !alreadyLoaded });
     } else {
-      this.setState({ screen: 'game', level, introPhase: 'preview' });
+      this.setState({ screen: 'game', level, introPhase: 'preview', sceneLoading: !alreadyLoaded });
       this._introT1 = setTimeout(() => this.setState({ introPhase: 'scatter' }), 1500);
       this._introT2 = setTimeout(() => this.setState({ introPhase: 'play' }), 2150);
     }
-    const urls = new Set([L.targetImg, L.caseImg, ...L.steps.map((s) => s.src),
-      ...Object.values(L.stepImages || {}).map((v) => v.src),
-      ...Object.values(L.finalImages || {}).map((v) => v.src),
-      ...(L.final3 || []).map((v) => v.src)]);
-    urls.forEach((u) => { if (u) { const img = new Image(); img.src = u; } });
+    preloadUrls(levelUrls(L)).then(() => {
+      this.setState((s) => (s.level === level && s.screen === 'game' ? { sceneLoading: false } : null));
+    });
   };
   startLevel1 = () => this.startLevel(1);
   startLevel2 = () => this.startLevel(2);
   startLevel3 = () => this.startLevel(3);
   startLevel4 = () => this.startLevel(4);
   restartLevel = () => { this.startLevel(this.state.level); };
-  goToCreatif = () => this.setState({ screen: 'creatif' });
+  goToCreatif = () => {
+    const alreadyLoaded = creaUrls().every((u) => this._warmedUrls && this._warmedUrls.has(u));
+    this.setState({ screen: 'creatif', sceneLoading: !alreadyLoaded });
+    preloadUrls(creaUrls()).then(() => {
+      this.setState((s) => (s.screen === 'creatif' ? { sceneLoading: false } : null));
+    });
+  };
   goToCollection = () => this.setState({ screen: 'collection' });
 
   getMilestoneIndex(level) {
