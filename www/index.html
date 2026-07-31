@@ -43,36 +43,32 @@
     }
     input, textarea { -webkit-user-select:text; user-select:text; }
 
-    /* Overlay "tourne ton iPhone" : uniquement sur mobile tactile en portrait */
-    .dc-rotate-overlay { display:none; }
+    /* Suggestion discrète (non bloquante) de passer en paysage : uniquement mobile tactile en portrait */
+    .dc-rotate-hint { display:none; }
     @media (orientation: portrait) and (hover: none) and (pointer: coarse) {
-      .dc-rotate-overlay {
-        display:flex; position:fixed; inset:0; z-index:100000;
-        flex-direction:column; align-items:center; justify-content:center; gap:22px;
-        background:oklch(0.08 0.01 45); color:oklch(0.92 0.02 85);
-        font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; text-align:center; padding:30px;
-      }
-      .dc-rotate-icon {
-        width:64px; height:64px; border:3px solid oklch(0.85 0.14 90); border-radius:10px;
-        animation: dcRotateHint 1.6s ease-in-out infinite;
+      .dc-rotate-hint {
+        display:flex; position:fixed; left:50%; top:calc(env(safe-area-inset-top) + 8px);
+        transform:translateX(-50%); z-index:100000; pointer-events:none;
+        align-items:center; gap:8px; padding:8px 16px; border-radius:999px;
+        background:oklch(0.15 0.015 45 / .85); color:oklch(0.92 0.02 85 / .9);
+        font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:11.5px; letter-spacing:.3px;
+        box-shadow:0 6px 16px rgba(0,0,0,.35); backdrop-filter:blur(6px);
+        animation: dcHintFade 1s ease .1s both, dcHintOut .6s ease 5s forwards;
       }
     }
-    @keyframes dcRotateHint {
-      0%,100% { transform: rotate(0deg); }
-      50% { transform: rotate(90deg); }
-    }
+    @keyframes dcHintFade { 0% { opacity:0; transform:translateX(-50%) translateY(-8px);} 100% { opacity:1; transform:translateX(-50%) translateY(0);} }
+    @keyframes dcHintOut { to { opacity:0; } }
   </style>
 </helmet>
 
-<div class="dc-rotate-overlay">
-  <div class="dc-rotate-icon"></div>
-  <div style="font-size:17px; letter-spacing:1px; font-family:Georgia, serif;">Tourne ton iPhone</div>
-  <div style="font-size:13px; opacity:.65; max-width:260px; line-height:1.5;">L'Atelier du Temps se joue en mode paysage, pour profiter du plateau en entier.</div>
+<div class="dc-rotate-hint">
+  <span>↻</span>
+  <span>Astuce : tourne ton iPhone en paysage pour un plateau plus grand</span>
 </div>
 
-<div style="width:100%; height:100dvh; min-height:100vh; background:radial-gradient(140% 100% at 20% 0%, oklch(0.24 0.02 55) 0%, oklch(0.12 0.015 45) 55%, oklch(0.07 0.01 45) 100%); display:flex; align-items:center; justify-content:center; padding:max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">
+<div style="width:100%; height:100dvh; min-height:100vh; background:radial-gradient(140% 100% at 20% 0%, oklch(0.24 0.02 55) 0%, oklch(0.12 0.015 45) 55%, oklch(0.07 0.01 45) 100%); display:flex; align-items:center; justify-content:center; padding:max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; overflow:hidden;">
 
-  <div style="position:relative; width:100%; max-width:1400px; aspect-ratio:2672/1600; border-radius:18px; overflow:hidden; box-shadow:0 50px 100px rgba(0,0,0,.6); background-image:url('uploads/decor.jpg'); background-size:cover; background-position:center;">
+  <div style="position:relative; width:min(100%, calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px) * 2672 / 1600)); max-width:1400px; aspect-ratio:2672/1600; border-radius:18px; overflow:hidden; box-shadow:0 50px 100px rgba(0,0,0,.6); background-image:url('uploads/decor.jpg'); background-size:cover; background-position:center;">
 
     <div style="position:absolute; inset:0; z-index:1; pointer-events:none; mask-image:radial-gradient(ellipse 8.4% 12% at 91.2% 84.9%, #000 42%, rgba(0,0,0,.55) 70%, transparent 100%); -webkit-mask-image:radial-gradient(ellipse 8.4% 12% at 91.2% 84.9%, #000 42%, rgba(0,0,0,.55) 70%, transparent 100%);">
       <div style="position:absolute; inset:0; background-image:url('uploads/decor.jpg'); background-size:cover; background-position:center; transform:translateY(11.5%);"></div>
